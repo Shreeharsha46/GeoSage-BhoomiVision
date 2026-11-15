@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:01:08.948Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nGeoSage - Database module.\n\n`db` is the single SQLAlchemy instance shared by the whole application.\nIt is created without an app and later bound inside `create_app()`\n(application-factory pattern), which lets tests spin up isolated apps.\n\"\"\"\nfrom flask_sqlalchemy import SQLAlchemy\n\ndb = SQLAlchemy()\n",
+      "afterContentLength": 305,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\database\\db.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_7ac4581ae65d4cedb673bfad",
+  "toolName": "Write",
+  "version": 1
+}

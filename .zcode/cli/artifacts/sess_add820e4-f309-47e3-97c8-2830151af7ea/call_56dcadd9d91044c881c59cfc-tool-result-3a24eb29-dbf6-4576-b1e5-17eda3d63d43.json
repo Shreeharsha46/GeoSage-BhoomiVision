@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:02:11.288Z",
+  "files": [
+    {
+      "afterContent": "# Python\nvenv/\n__pycache__/\n*.py[cod]\n.pytest_cache/\n\n# Local secrets\n.env\n\n# Local data (directories are kept via .gitkeep files)\ndatabase/*.db\ninstance/\n\nuploads/**\n!uploads/**/\n!uploads/**/*.gitkeep\n\noutputs/**\n!outputs/**/\n!outputs/**/*.gitkeep\n\n# OS noise\nThumbs.db\n.DS_Store\n",
+      "afterContentLength": 281,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\.gitignore",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_56dcadd9d91044c881c59cfc",
+  "toolName": "Write",
+  "version": 1
+}

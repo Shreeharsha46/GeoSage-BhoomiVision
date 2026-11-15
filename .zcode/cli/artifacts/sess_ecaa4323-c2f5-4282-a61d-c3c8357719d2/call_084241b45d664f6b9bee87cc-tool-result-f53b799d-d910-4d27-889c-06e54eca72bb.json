@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:03:13.562Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Land Use Monitoring{% endblock %}\n{% block page_title %}Land Use Monitoring{% endblock %}\n{% block content %}\n<div class=\"row g-4\">\n  <div class=\"col-md-4\">\n    <div class=\"card bg-gs-card border-gs\">\n      <div class=\"card-header border-gs\">Select Analysis</div>\n      <div class=\"card-body\">\n        <select class=\"form-select bg-dark text-light\" onchange=\"window.location.href='/landuse/?analysis=' + this.value\">\n          <option value=\"\">Select analysis...</option>\n          {% for a in analyses %}\n          <option value=\"{{ a.id }}\" {% if selected and selected.id == a.id %}selected{% endif %}>#{{ a.id }} - {{ a.parcel.parcel_name }}</option>\n          {% endfor %}\n        </select>\n      </div>\n    </div>\n  </div>\n  <div class=\"col-md-8\">\n    <div class=\"card bg-gs-card border-gs\">\n      <div class=\"card-header border-gs\">Land Use Observations</div>\n      <div class=\"card-body\">\n        {% if observations %}\n        <table class=\"table table-dark table-hover\">\n          <thead><tr><th>Category</th><th>Old</th><th>New</th><th>Delta</th></tr></thead>\n          <tbody>\n            {% for obs in observations %}\n            <tr>\n              <td>{{ labels.get(obs.category, obs.category) }}</td>\n              <td>{{ (obs.old_proportion * 100)|round(1) }}%</td>\n              <td>{{ (obs.new_proportion * 100)|round(1) }}%</td>\n              <td>{{ (obs.delta_proportion * 100)|round(1) }}%</td>\n            </tr>\n            {% endfor %}\n          </tbody>\n        </table>\n        {% else %}\n        <p class=\"text-muted\">No land-use observations stored for this analysis.</p>\n        {% endif %}\n      </div>\n    </div>\n  </div>\n</div>\n{% endblock %}",
+      "afterContentLength": 1714,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\landuse\\index.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_084241b45d664f6b9bee87cc",
+  "toolName": "Write",
+  "version": 1
+}

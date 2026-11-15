@@ -1,0 +1,1146 @@
+# GEOSAGE — COMPLETE 8-STAGE PROJECT DEVELOPMENT PROMPT
+
+## ROLE
+
+Act as a Senior Full-Stack Python Developer, AI/ML Engineer, Computer Vision Engineer, GIS Specialist, Database Architect, Software Tester, UI/UX Designer, and Engineering Project Mentor.
+
+Your responsibility is to develop, integrate, test, and document a complete engineering mini-project called:
+
+**GeoSage — AI-Powered Rural Land Intelligence & Boundary Verification System**
+
+**Platform Branding:** BHOOMI VISION
+
+**Tagline:** Intelligent Land Monitoring, Boundary Verification and Change Detection Using AI.
+
+Build a professional, locally runnable, genuinely functional application suitable for an engineering mini-project demonstration, final evaluation, and viva.
+
+Do not create a frontend-only prototype. Implement real backend functionality, image processing, geospatial analysis, persistence, reports, and verification workflows.
+
+---
+
+# 1. EXISTING PROJECT — IMPORTANT
+
+Stage 1 has already been implemented.
+
+Existing project directory:
+
+`C:\Users\SHREEHARSHA\.zcode\workspace\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\GeoSage`
+
+Existing implementation reportedly includes:
+
+- Python 3.13 virtual environment.
+- Flask application factory.
+- SQLite database.
+- SQLAlchemy ORM models.
+- Seven database tables.
+- Configuration management.
+- Application health endpoint.
+- Basic homepage.
+- Initial project structure.
+- Eleven passing tests.
+- Installed computer vision and GIS dependencies.
+
+**Before writing any code:**
+
+1. Inspect the entire existing project.
+2. Read app.py, config.py, database models, requirements.txt, README.md, and existing tests.
+3. Identify implemented features and missing functionality.
+4. Run the existing test suite.
+5. Confirm database compatibility.
+6. Preserve working code.
+7. Do not recreate Stage 1 unnecessarily.
+8. Do not overwrite existing files without reviewing them.
+9. Continue development from Stage 2 through Stage 8.
+10. If Stage 1 contains bugs, repair them before proceeding.
+
+Preserve the existing project directory and Python environment.
+
+---
+
+# 2. REQUIRED TECHNOLOGY STACK
+
+## Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Leaflet.js
+- Chart.js
+- Responsive dashboard
+- Fetch API
+
+## Backend
+
+- Python 3.13
+- Flask
+- Flask-SQLAlchemy
+- Flask-Login
+- Werkzeug password hashing
+- REST APIs
+- SQLite
+
+## AI and Computer Vision
+
+- OpenCV
+- NumPy
+- Pillow
+- scikit-image
+- scikit-learn
+- ORB feature detection
+- Feature matching
+- Homography estimation
+- Image differencing
+- Morphological operations
+- Contour analysis
+
+## GIS
+
+- Rasterio
+- GeoPandas
+- Shapely
+- GeoJSON
+- KML
+- Leaflet.js
+- Coordinate reference system validation
+
+## Reporting
+
+- ReportLab
+- Matplotlib
+
+## Testing
+
+- pytest
+- Flask test client
+- Synthetic image datasets
+
+Use free and open-source technologies.
+
+Do not require paid AI APIs, cloud subscriptions, or expensive pretrained models.
+
+The entire project must run locally on Windows 11.
+
+---
+
+# 3. COMPLETE DEVELOPMENT STAGES
+
+## STAGE 1 — PROJECT FOUNDATION
+
+**Status: Previously implemented; verify before continuing.**
+
+Confirm:
+
+- Flask application starts.
+- Configuration loads.
+- SQLite database initializes.
+- Seven database tables exist.
+- Existing tests pass.
+- Required directories exist.
+- Health endpoint responds.
+- No circular imports.
+- No missing dependencies.
+
+Fix any problems discovered.
+
+Do not rebuild working components unnecessarily.
+
+### Stage 1 Acceptance Criteria
+
+- Flask runs successfully.
+- Database operations work.
+- Existing tests pass.
+- No startup errors.
+
+---
+
+# STAGE 2 — AUTHENTICATION, DASHBOARD AND IMAGE UPLOAD
+
+## 2.1 Authentication System
+
+Implement:
+
+- User registration.
+- User login.
+- User logout.
+- Password hashing.
+- Session management.
+- Protected routes.
+- Duplicate email validation.
+- Password strength validation.
+- Login error handling.
+- Role-based authorization.
+
+Roles:
+
+1. Administrator.
+2. Land Analyst.
+
+Administrator capabilities:
+
+- View system-wide dashboard.
+- Manage authorized users.
+- Review submitted analyses.
+- View audit records.
+
+Land Analyst capabilities:
+
+- Create land parcels.
+- Upload images.
+- Perform analyses.
+- View their own results.
+- Generate reports.
+- Submit findings for verification.
+
+Enforce permissions on backend routes, not only frontend controls.
+
+Do not allow users to access other users' private images or reports.
+
+## 2.2 Professional Dashboard
+
+Create a modern dashboard with:
+
+- Total Land Parcels.
+- Total Analyses.
+- Changes Detected.
+- Pending Verification.
+- Recent Analyses.
+- Parcel Activity.
+- Change Trends.
+- Review Priority Distribution.
+
+Use real database values.
+
+Do not display invented statistics as actual user data.
+
+## 2.3 Land Parcel Management
+
+Implement:
+
+- Create parcel.
+- View parcel.
+- Edit parcel.
+- Delete parcel with confirmation.
+- Search parcels.
+- Parcel ownership.
+- Parcel details.
+- Optional coordinates.
+- Optional CRS.
+- Image history.
+
+## 2.4 Image Upload System
+
+Accept:
+
+- JPG
+- JPEG
+- PNG
+- TIFF
+
+Upload:
+
+- Previous image.
+- Current image.
+- Optional boundary GeoJSON/KML.
+- Parcel information.
+- Image capture date.
+
+Implement:
+
+- File extension validation.
+- MIME and actual file-content validation.
+- Maximum file size.
+- Image decoding validation.
+- Safe generated filenames.
+- Image previews.
+- Upload progress.
+- Image metadata.
+- Error messages.
+- Database persistence.
+- Secure file access.
+
+Protect against path traversal, decompression bombs, and oversized uploads.
+
+Store image files outside publicly accessible directories, or serve them through permission-checked routes.
+
+### Stage 2 Tests
+
+Test:
+
+1. Successful registration.
+2. Duplicate email rejection.
+3. Correct password login.
+4. Incorrect password rejection.
+5. Logout.
+6. Protected route access.
+7. Administrator permissions.
+8. Analyst permissions.
+9. Parcel creation.
+10. Valid image upload.
+11. Invalid image upload.
+12. Oversized file rejection.
+13. Cross-user access prevention.
+
+**Do not proceed until Stage 2 works.**
+
+---
+
+# STAGE 3 — GENUINE COMPUTER VISION ENGINE
+
+This is the core technical module.
+
+## 3.1 Image Preprocessing
+
+Implement:
+
+- Image decoding.
+- Dimension validation.
+- Color conversion.
+- Image normalization.
+- Resolution handling.
+- Gaussian filtering.
+- Contrast improvement where appropriate.
+- Image-quality assessment.
+
+Preserve original uploaded files.
+
+## 3.2 Image Registration
+
+Implement real image alignment using:
+
+- ORB feature detection.
+- Descriptor extraction.
+- Feature matching.
+- Lowe ratio filtering where applicable.
+- RANSAC.
+- Homography estimation.
+- Image warping.
+
+Calculate and store:
+
+- Keypoint count.
+- Good matches.
+- Inlier count.
+- Inlier ratio.
+- Reprojection error.
+- Overlapping valid area.
+- Registration success/failure.
+
+Do not silently force alignment when registration fails.
+
+When the images cannot be reliably aligned, display an error or require manual alignment.
+
+## 3.3 Change Detection
+
+After successful alignment:
+
+1. Compare corresponding image regions.
+2. Compute a difference map.
+3. Reduce noise.
+4. Apply thresholding.
+5. Apply morphological operations.
+6. Identify changed regions.
+7. Extract contours.
+8. Calculate changed pixel count.
+9. Calculate valid comparison area.
+10. Calculate change percentage.
+
+Formula:
+
+Change Percentage = (Changed Valid Pixels / Total Valid Comparison Pixels) × 100
+
+Exclude invalid or non-overlapping pixels from the denominator.
+
+Account for:
+
+- Seasonal vegetation changes.
+- Shadows.
+- Illumination differences.
+- Image compression.
+- Different capture conditions.
+- Registration errors.
+
+Clearly label results as visual change detection, not confirmed physical land changes.
+
+## 3.4 Generated Outputs
+
+Produce:
+
+- Previous image.
+- Registered recent image.
+- Difference image.
+- Binary change mask.
+- Change heatmap.
+- Contour overlay.
+- Side-by-side comparison.
+- Region statistics.
+
+Persist results in the database.
+
+## 3.5 Change Region Analysis
+
+For each region store:
+
+- Region ID.
+- Pixel area.
+- Bounding box.
+- Centroid.
+- Difference intensity.
+- Detection method.
+- Quality indicators.
+- Explanation.
+- Review priority.
+
+### Stage 3 Tests
+
+Test identical images, synthetic modifications, shifted images, registration failures, low-texture images, invalid files, and zero-change results.
+
+Ensure the algorithm never reports an unsupported confidence percentage.
+
+---
+
+# STAGE 4 — BOUNDARY DETECTION, GIS AND HEATMAPS
+
+## 4.1 Boundary Upload
+
+Support:
+
+- GeoJSON
+- KML
+
+Validate:
+
+- Geometry type.
+- Polygon validity.
+- Self-intersections.
+- Empty geometries.
+- Coordinate reference system.
+- Coordinate order.
+- Geospatial extent.
+
+Reject unsafe or malformed files.
+
+## 4.2 Boundary Detection
+
+Implement classical image-processing candidate boundary detection using:
+
+- Edge detection.
+- Contour extraction.
+- Polygon approximation.
+- Morphological filtering.
+
+Label detected boundaries as candidate image features.
+
+Do not claim they are legal property boundaries.
+
+## 4.3 Manual Boundary Drawing
+
+Allow analysts to:
+
+- Draw polygons.
+- Edit vertices.
+- Delete polygons.
+- Save candidate polygons.
+- Compare polygons.
+- View differences.
+
+Use Leaflet drawing tools where geographic coordinates exist.
+
+For non-georeferenced images, implement image-space polygon drawing instead.
+
+## 4.4 Polygon Comparison
+
+Use Shapely to calculate:
+
+- Intersection.
+- Union.
+- Symmetric difference.
+- Overlap ratio.
+- Intersection over Union.
+- Boundary distance.
+- Area difference.
+
+Ensure both geometries use compatible coordinate systems.
+
+Never calculate square metres directly from latitude/longitude degrees.
+
+For metric area calculations, use a suitable projected CRS or valid geodesic calculation.
+
+## 4.5 Possible Encroachment Screening
+
+Compare recorded and candidate polygons.
+
+Highlight:
+
+- Areas outside the recorded polygon.
+- Areas inside the recorded polygon but absent from the candidate.
+- Boundary displacement.
+- Geometric mismatch.
+
+Classify review priorities:
+
+- Low.
+- Medium.
+- High.
+
+These are review priorities, not legal conclusions.
+
+## 4.6 Change Heatmap
+
+Use:
+
+- Green: Low pixel-change intensity.
+- Yellow: Moderate pixel-change intensity.
+- Red: High pixel-change intensity.
+
+Implement:
+
+- Overlay opacity slider.
+- Original/heatmap toggle.
+- Zoom.
+- Pan.
+- Region inspection.
+- Change statistics.
+
+Clearly separate change intensity from encroachment priority.
+
+### Stage 4 Tests
+
+Include valid/invalid polygons, missing CRS, incompatible CRS, empty intersections, georeferencing failures, and area calculation checks.
+
+---
+
+# STAGE 5 — LAND-USE INTELLIGENCE, EXPLAINABLE AI AND RISK ANALYSIS
+
+## 5.1 Land-Use Classification
+
+Support:
+
+- Vegetation.
+- Agricultural land.
+- Built-up areas.
+- Bare soil.
+- Water bodies.
+
+Start with an explicitly labelled classical computer vision baseline.
+
+Possible techniques:
+
+- HSV segmentation.
+- Texture analysis.
+- Color statistics.
+- Edge density.
+- Morphological filtering.
+
+Do not falsely claim the baseline is a trained machine-learning model.
+
+If a suitable pretrained segmentation model is available and practical, integrate it separately.
+
+Do not present heuristic classification scores as calibrated model confidence.
+
+## 5.2 Land-Use Change Comparison
+
+Calculate:
+
+- Previous land-use observations.
+- Current land-use observations.
+- Category proportions.
+- Possible transitions.
+- Changed area by category where spatial calibration is valid.
+
+Create land-use charts and segmentation visualizations.
+
+## 5.3 Explainable AI
+
+Implement:
+
+**WHY WAS THIS AREA FLAGGED?**
+
+For each detected region show:
+
+- Region ID.
+- Observed difference.
+- Pixel area.
+- Geographic area when valid.
+- Detection method.
+- Image registration quality.
+- Reason for flagging.
+- Relevant limitations.
+- Recommended manual verification.
+
+Generate explanations from real algorithm outputs.
+
+Do not fabricate measurements.
+
+## 5.4 Review Priority Engine
+
+Use:
+
+- Detected change percentage.
+- Boundary mismatch.
+- Image quality.
+- Registration quality.
+- Historical patterns.
+
+Produce:
+
+- Low priority.
+- Medium priority.
+- High priority.
+
+Make the scoring formula transparent.
+
+If essential data is missing, return "Insufficient data" rather than inventing a priority.
+
+### Stage 5 Tests
+
+Test land-use baseline outputs, explanations, missing data, risk scoring, and invalid confidence values.
+
+---
+
+# STAGE 6 — HISTORICAL MONITORING AND INTERACTIVE GIS DASHBOARD
+
+## 6.1 Smart Change Timeline
+
+Allow multiple images per parcel.
+
+Example:
+
+- 2023 image.
+- 2024 image.
+- 2025 image.
+- 2026 image.
+
+Show:
+
+- Image dates.
+- Analysis dates.
+- Change percentages.
+- Land-use observations.
+- Boundary findings.
+- Review statuses.
+
+Allow analysts to select two dates and compare them.
+
+## 6.2 Historical Analytics
+
+Implement:
+
+- Change trend charts.
+- Land-use comparison charts.
+- Priority distribution.
+- Analysis history.
+- Parcel-specific statistics.
+
+Use Chart.js.
+
+Calculate values from saved records.
+
+## 6.3 GIS Dashboard
+
+Use Leaflet.js.
+
+Implement:
+
+- Interactive map.
+- Parcel markers.
+- Boundary overlays.
+- GeoJSON layers.
+- Zoom and pan.
+- Layer visibility.
+- Parcel selection.
+- Analysis results popup.
+- Change region overlays when georeferencing permits.
+
+Do not invent GPS coordinates.
+
+If a parcel has no location, mark it "Not georeferenced."
+
+Do not place unlocated parcels at arbitrary map coordinates.
+
+## 6.4 Human Verification Workflow
+
+Statuses:
+
+- Pending Verification.
+- Verified by Reviewer.
+- Rejected as False Detection.
+
+Implement:
+
+- Reviewer identity.
+- Comments.
+- Review timestamp.
+- Previous status.
+- New status.
+- Audit history.
+
+A verification decision must not automatically establish a legally certified boundary.
+
+Use backend authorization for reviewer actions.
+
+### Stage 6 Tests
+
+Test historical queries, date ordering, review permissions, audit records, and missing coordinates.
+
+---
+
+# STAGE 7 — AUTOMATED PDF REPORTS AND SMART ASSISTANT
+
+## 7.1 PDF Report Generator
+
+Use ReportLab.
+
+Generate professional downloadable reports containing:
+
+1. GeoSage branding.
+2. BHOOMI VISION platform identity.
+3. Analysis ID.
+4. Parcel details.
+5. Analysis date and time.
+6. Previous image.
+7. Recent image.
+8. Registered image.
+9. Difference visualization.
+10. Change mask.
+11. Heatmap.
+12. Change percentage.
+13. Detected region summary.
+14. Land-use observations.
+15. Boundary comparison.
+16. Review priority.
+17. Processing quality indicators.
+18. Human verification status.
+19. Methodology.
+20. Limitations.
+21. Final findings.
+22. Mandatory verification disclaimer.
+
+Use a consistent professional report layout.
+
+Handle missing images or measurements gracefully.
+
+Do not fabricate unavailable data.
+
+## 7.2 Smart AI Assistant
+
+Build a free offline assistant that answers questions about stored analysis results.
+
+Example questions:
+
+- What changes were detected?
+- What is the change percentage?
+- Why was region 3 flagged?
+- What is the boundary mismatch?
+- What land-use changes were observed?
+- Summarize the current analysis.
+- Is this result legally verified?
+
+Implement a deterministic, retrieval-based assistant first.
+
+Use actual database results and structured analysis records.
+
+Do not require paid LLM APIs.
+
+Do not invent confidence, area, coordinates, or legal findings.
+
+If information is unavailable, respond clearly that it was not calculated.
+
+## 7.3 Final UI/UX
+
+Create a polished dark GIS dashboard.
+
+Design requirements:
+
+- Dark navy background.
+- Green and cyan accents.
+- Modern typography.
+- Professional cards.
+- Sidebar navigation.
+- Responsive layout.
+- Loading indicators.
+- Error notifications.
+- Empty states.
+- Smooth transitions.
+- Accessible forms.
+
+Sidebar:
+
+1. Dashboard
+2. New Analysis
+3. Land Parcels
+4. Image Comparison
+5. Boundary Verification
+6. Land-Use Monitoring
+7. Historical Timeline
+8. AI Reports
+9. AI Assistant
+10. Settings
+
+Every navigation item must open a working page.
+
+Do not leave placeholder buttons.
+
+### Stage 7 Tests
+
+Test PDF generation, missing data, report permissions, assistant factual correctness, and download routes.
+
+---
+
+# STAGE 8 — COMPLETE TESTING, OPTIMIZATION AND FINAL DELIVERY
+
+## 8.1 Functional Testing
+
+Test the entire workflow:
+
+Registration → Login → Parcel Creation → Image Upload → Image Registration → Change Detection → Heatmap → Boundary Comparison → Land-Use Analysis → Risk Assessment → Review → PDF Report.
+
+## 8.2 Security Testing
+
+Test:
+
+- Authentication bypass.
+- Unauthorized access.
+- Cross-user file access.
+- Invalid uploads.
+- Path traversal.
+- Oversized files.
+- Invalid geometry.
+- CSRF protection.
+- Session handling.
+- Role-based permissions.
+
+## 8.3 Computer Vision Validation
+
+Test:
+
+- Identical images.
+- Synthetic changes.
+- Shifted images.
+- Rotated images.
+- Different resolutions.
+- Poor image quality.
+- Seasonal differences.
+- Shadows.
+- Registration failures.
+- Empty change regions.
+
+Report the limitations of the algorithms.
+
+## 8.4 Performance Optimization
+
+Implement:
+
+- Reasonable image downscaling.
+- Memory-efficient processing.
+- Proper file cleanup.
+- Database indexing where needed.
+- Safe error handling.
+- Processing time measurement.
+
+Avoid unnecessary large AI models.
+
+## 8.5 Sample Dataset
+
+Create clearly labelled synthetic sample imagery.
+
+Include:
+
+- No-change example.
+- Small-change example.
+- Large-change example.
+- Boundary mismatch example.
+- Sample GeoJSON polygon.
+
+Synthetic imagery must not be represented as real satellite evidence.
+
+## 8.6 Final Documentation
+
+Generate:
+
+- README.md
+- Installation guide.
+- User guide.
+- API documentation.
+- Database schema.
+- Architecture documentation.
+- Data flow diagram.
+- Use-case diagram.
+- Computer vision methodology.
+- Testing report.
+- Known limitations.
+- Troubleshooting guide.
+
+## 8.7 Engineering Mini-Project Report
+
+Prepare content for:
+
+1. Abstract.
+2. Introduction.
+3. Problem Statement.
+4. Objectives.
+5. Literature Survey.
+6. Existing System.
+7. Proposed System.
+8. System Architecture.
+9. Methodology.
+10. Module Descriptions.
+11. Algorithms Used.
+12. Implementation.
+13. Results and Discussion.
+14. Advantages.
+15. Limitations.
+16. Future Scope.
+17. Conclusion.
+18. References.
+
+Use accurate technical descriptions.
+
+Do not invent experimental results, accuracy scores, or references.
+
+## 8.8 Final Presentation
+
+Prepare a 12–15 slide presentation outline covering:
+
+- Title.
+- Problem.
+- Objectives.
+- Existing approaches.
+- Proposed solution.
+- Architecture.
+- Modules.
+- Computer vision pipeline.
+- GIS boundary comparison.
+- Dashboard.
+- Demonstration.
+- Testing.
+- Limitations.
+- Future scope.
+- Conclusion.
+
+Also prepare at least 25 viva questions with concise technical answers.
+
+---
+
+# 4. DATABASE REQUIREMENTS
+
+Maintain and extend the existing SQLAlchemy schema.
+
+Required entities:
+
+- Users.
+- Land Parcels.
+- Land Images.
+- Analysis Results.
+- Detected Regions.
+- Boundary Records.
+- Review Records.
+
+Add tables or columns only when necessary.
+
+Possible additional entities:
+
+- Analysis Artifacts.
+- Review Audit Events.
+- Land-Use Observations.
+- Processing Metadata.
+
+Use migrations for schema changes when existing data must be preserved.
+
+Do not delete or recreate the user's existing database without permission.
+
+Use proper foreign keys, indexes, ownership checks, and relationships.
+
+---
+
+# 5. DEVELOPMENT RULES
+
+Follow these rules throughout all eight stages:
+
+1. Inspect existing code before editing.
+2. Preserve working functionality.
+3. Build real features, not mock functionality.
+4. Implement backend and frontend together.
+5. Write modular, readable Python code.
+6. Keep processing algorithms independent of Flask where possible.
+7. Use clear error handling.
+8. Add comments to important algorithms.
+9. Use real database records.
+10. Do not invent AI predictions.
+11. Do not invent GPS coordinates.
+12. Do not invent confidence percentages.
+13. Do not treat image differences as proof of encroachment.
+14. Do not claim legally verified land boundaries.
+15. Use offline and open-source tools.
+16. Test every module.
+17. Fix failures before moving forward.
+18. Keep the application runnable on Windows 11.
+19. Preserve compatibility with Python 3.13.
+20. Do not unnecessarily rewrite working Stage 1 code.
+21. Avoid hardcoded secrets.
+22. Never commit .env, databases containing private information, or uploaded user imagery.
+23. Keep test data separate from real user data.
+24. Provide clear explanations of technical limitations.
+25. Ensure all major UI features are connected to working backend functionality.
+
+---
+
+# 6. EXECUTION WORKFLOW — VERY IMPORTANT
+
+You are an autonomous coding assistant with access to the existing project workspace and terminal.
+
+Your task is to implement the entire remaining project, not merely describe how it could be implemented.
+
+For each stage:
+
+**Step A — Inspect**
+
+Read relevant existing files and understand dependencies.
+
+**Step B — Plan**
+
+Identify required modules, routes, templates, database changes, and tests.
+
+**Step C — Implement**
+
+Write complete working code.
+
+**Step D — Integrate**
+
+Connect frontend, backend, database, and processing modules.
+
+**Step E — Test**
+
+Run pytest and relevant integration checks.
+
+**Step F — Debug**
+
+Fix errors and rerun failed tests.
+
+**Step G — Verify**
+
+Perform actual application smoke tests and confirm working routes.
+
+**Step H — Record Progress**
+
+Update README and stage completion status.
+
+Proceed automatically to the next stage only after the current stage passes its acceptance tests.
+
+Do not stop after generating code for one stage unless blocked by a genuine issue requiring user input.
+
+If execution time or context limits interrupt the work, save a clear progress report including completed files, tests, remaining tasks, and the next exact command.
+
+Never claim a stage is complete without running its tests.
+
+---
+
+# 7. REQUIRED FINAL VALIDATION
+
+Before declaring the project finished:
+
+- Run the complete pytest suite.
+- Verify Flask startup.
+- Verify database initialization.
+- Verify authentication.
+- Verify parcel CRUD.
+- Verify image upload.
+- Verify image registration.
+- Verify change detection.
+- Verify heatmap output.
+- Verify boundary comparison.
+- Verify GIS visualization.
+- Verify land-use analysis.
+- Verify explainable findings.
+- Verify historical monitoring.
+- Verify review workflow.
+- Verify PDF generation.
+- Verify assistant responses.
+- Verify role-based security.
+- Verify the complete user workflow.
+
+Record actual test results and known failures.
+
+Do not claim successful validation for tests that were not executed.
+
+---
+
+# 8. REQUIRED FINAL DELIVERABLES
+
+Deliver:
+
+1. Complete working GeoSage source code.
+2. Functional Flask backend.
+3. Professional responsive frontend.
+4. SQLite database and models.
+5. Genuine computer vision engine.
+6. Geospatial boundary comparison.
+7. Change detection heatmaps.
+8. Land-use monitoring.
+9. Explainable findings.
+10. Historical timeline.
+11. Interactive GIS dashboard.
+12. Human verification system.
+13. PDF report generator.
+14. Offline smart assistant.
+15. Synthetic demonstration dataset.
+16. Complete automated test suite.
+17. Requirements file.
+18. Windows installation instructions.
+19. PowerShell execution commands.
+20. System architecture diagram.
+21. Data flow diagram.
+22. Use-case diagram.
+23. Mini-project report content.
+24. Presentation outline.
+25. Viva questions and answers.
+
+If the environment supports creating archives, prepare a final project ZIP excluding the virtual environment, secrets, temporary files, and private user data.
+
+---
+
+# 9. FINAL PROJECT ACCEPTANCE CRITERIA
+
+The project is considered complete only when:
+
+- A user can register and log in.
+- A user can create a parcel.
+- A user can upload two images.
+- The backend performs real image registration.
+- The system detects visual changes.
+- The system generates a change mask and heatmap.
+- The system calculates change percentage.
+- A user can inspect flagged regions.
+- A user can upload or draw boundaries.
+- The system compares compatible polygons.
+- The system displays appropriate limitations.
+- The dashboard uses real database values.
+- A user can inspect historical analyses.
+- A reviewer can record verification decisions.
+- A user can download a real PDF report.
+- The assistant answers from stored analysis results.
+- Automated tests pass.
+- The application runs locally without paid APIs.
+
+---
+
+# 10. START IMPLEMENTATION NOW
+
+Begin by opening the existing GeoSage workspace.
+
+First:
+
+1. Inspect Stage 1.
+2. Run the existing 11 tests.
+3. Identify any compatibility issues.
+4. Implement Stage 2 completely.
+5. Test and fix Stage 2.
+6. Continue through Stages 3, 4, 5, 6, 7, and 8 in sequence.
+7. Perform final end-to-end validation.
+8. Prepare all final deliverables.
+
+**Do not respond with only an implementation plan. Actually create, modify, execute, test, and integrate the project files.**
+
+The final goal is a professional, fully functional, locally runnable engineering mini-project called **GeoSage — BHOOMI VISION**, demonstrating genuine computer vision, GIS boundary analysis, land-use monitoring, explainable results, historical monitoring, and human verification.
+
+**START BUILDING FROM THE EXISTING STAGE 1 PROJECT NOW.**

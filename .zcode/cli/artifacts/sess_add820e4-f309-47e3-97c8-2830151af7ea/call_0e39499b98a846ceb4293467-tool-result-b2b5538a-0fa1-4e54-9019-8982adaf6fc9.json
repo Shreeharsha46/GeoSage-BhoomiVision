@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:32:11.671Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Land Parcels{% endblock %}\n{% block page_title %}Land Parcels{% endblock %}\n{% block content %}\n<div class=\"d-flex justify-content-between align-items-center mb-3\">\n  <form class=\"d-flex gap-2\" method=\"get\" style=\"max-width:420px; flex:1;\">\n    <input class=\"form-control\" type=\"search\" name=\"q\" placeholder=\"Search by name or location…\"\n           value=\"{{ q }}\">\n    <button class=\"btn btn-outline-gs\" type=\"submit\"><i class=\"bi bi-search\"></i></button>\n  </form>\n  <a href=\"/parcels/new\" class=\"btn btn-gs\"><i class=\"bi bi-plus-lg me-1\"></i>New Parcel</a>\n</div>\n\n<div class=\"card-gs\">\n  <div class=\"table-responsive\">\n    <table class=\"table table-hover mb-0\">\n      <thead><tr><th>Parcel</th><th>Location</th><th>Georeferenced</th><th>Images</th><th>Analyses</th><th></th></tr></thead>\n      <tbody>\n      {% for p in parcels %}\n        <tr>\n          <td><a href=\"/parcels/{{ p.id }}\"><strong>{{ p.parcel_name }}</strong></a></td>\n          <td class=\"small\">{{ p.location or '<span class=\"text-muted\">—</span>'|safe }}</td>\n          <td>\n            {% if p.is_georeferenced %}\n              <span class=\"badge-verified\">yes</span>\n              <span class=\"small text-muted d-block\">{{ '%.5f'|format(p.latitude) }}, {{ '%.5f'|format(p.longitude) }}</span>\n            {% else %}\n              <span class=\"badge-neutral\">not georeferenced</span>\n            {% endif %}\n          </td>\n          <td>{{ p.images|length }}</td>\n          <td>{{ p.analyses|length }}</td>\n          <td class=\"text-end\">\n            <a href=\"/parcels/{{ p.id }}\" class=\"btn btn-sm btn-outline-gs\">Open</a>\n          </td>\n        </tr>\n      {% else %}\n        <tr><td colspan=\"6\">\n          <div class=\"empty-state\"><i class=\"bi bi-geo-alt\"></i>\n            {% if q %}No parcels match \"{{ q }}\".{% else %}No parcels yet — create your first one.{% endif %}\n          </div></td></tr>\n      {% endfor %}\n      </tbody>\n    </table>\n  </div>\n</div>\n{% endblock %}\n",
+      "afterContentLength": 1997,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\parcels\\list.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_0e39499b98a846ceb4293467",
+  "toolName": "Write",
+  "version": 1
+}

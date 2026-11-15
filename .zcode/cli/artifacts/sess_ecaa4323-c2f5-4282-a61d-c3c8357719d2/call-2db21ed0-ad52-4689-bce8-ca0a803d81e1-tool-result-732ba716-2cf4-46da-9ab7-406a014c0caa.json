@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:42:33.601Z",
+  "files": [
+    {
+      "afterContent": "# Render deployment configuration for GeoSage\n# https://render.com/docs/deploy-flask\n\nservices:\n  - type: web\n    name: geosage-bhoomi-vision\n    runtime: python\n    plan: free\n    region: oregon  # or frankfurt for EU\n\n    # Build command - install dependencies\n    buildCommand: |\n      pip install --upgrade pip setuptools wheel\n      pip install -r requirements.txt\n\n    # Start command - use gunicorn with config\n    startCommand: gunicorn -c gunicorn.conf.py wsgi:app\n\n    # Environment variables (set sensitive ones in Render dashboard)\n    envVars:\n      - key: FLASK_CONFIG\n        value: production\n      - key: PYTHON_VERSION\n        value: 3.11\n      # Set these in Render Dashboard > Environment:\n      # - SECRET_KEY (generate a secure random string)\n      # - DATABASE_URL (if using PostgreSQL instead of SQLite)\n\n    # Health check endpoint\n    healthCheckPath: /health\n\n    # Auto-deploy on push to main branch\n    autoDeploy: true\n\n# Optional: Add a PostgreSQL database (free tier available)\n# databases:\n#   - name: geosage-db\n#     databaseName: geosage\n#     user: geosage_user\n#     plan: free\n\n# Note: On Render free tier:\n# - SQLite is NOT persistent across deploys (ephemeral filesystem)\n# - For persistent storage, use PostgreSQL addon or external storage\n# - Free tier has 512 MB RAM limit (may be tight for OpenCV/GeoPandas)\n# - Free tier spins down after 15 min inactivity (cold start ~30s)\n# - Custom domains require paid plan",
+      "afterContentLength": 1456,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\render.yaml",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call-2db21ed0-ad52-4689-bce8-ca0a803d81e1",
+  "toolName": "Write",
+  "version": 1
+}

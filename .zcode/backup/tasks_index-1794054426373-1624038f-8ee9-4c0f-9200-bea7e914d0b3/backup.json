@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "database": "tasks_index",
+  "migrations": [
+    "0005_projects",
+    "0006_default_workspace_tasks",
+    "0007_initial_workspace_order",
+    "0008_remote_entry_deleted_cache",
+    "0009_session_creation_commands",
+    "0010_remote_task_ownership"
+  ],
+  "tables": [
+    {
+      "name": "tasks",
+      "columns": [
+        "workspace_key",
+        "workspace_path",
+        "workspace_identity",
+        "task_id",
+        "title",
+        "task_status",
+        "provider",
+        "mode",
+        "model",
+        "migration_source",
+        "forked_from_task_id",
+        "created_at",
+        "updated_at",
+        "unread_at",
+        "last_unread_at",
+        "pinned",
+        "archived",
+        "deleted",
+        "title_overridden",
+        "meta_json",
+        "searchable_text",
+        "cron_automation_id",
+        "off_peak_task_id"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "task_groups",
+      "columns": [
+        "group_id",
+        "title",
+        "color",
+        "created_at",
+        "updated_at"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "task_group_members",
+      "columns": [
+        "group_id",
+        "workspace_key",
+        "workspace_path",
+        "workspace_identity",
+        "task_id",
+        "sort_order",
+        "added_at",
+        "created_at",
+        "updated_at"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "task_group_view_node_orders",
+      "columns": [
+        "node_type",
+        "node_key",
+        "sort_order",
+        "created_at",
+        "updated_at"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "task_group_workspace_bootstraps",
+      "columns": [
+        "workspace_key",
+        "group_id",
+        "created_at",
+        "updated_at"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "automations",
+      "columns": [
+        "automation_id",
+        "title",
+        "cron_expr",
+        "prompt",
+        "model",
+        "provider",
+        "mode",
+        "thought_level",
+        "model_selection",
+        "workspace_key",
+        "workspace_path",
+        "workspace_identity",
+        "target_task_id",
+        "bot_delivery_target",
+        "location_kind",
+        "recurring",
+        "max_runs",
+        "end_at",
+        "schedule_rule",
+        "schedule_edited_by_user",
+        "run_count",
+        "scheduled_run_count",
+        "enabled",
+        "lifecycle_status",
+        "next_run_at",
+        "last_run_at",
+        "running",
+        "claimed_at",
+        "dispatch_status",
+        "dispatch_attempts",
+        "retry_at",
+        "last_error",
+        "created_at",
+        "updated_at",
+        "project_id",
+        "host_id",
+        "additional_directories"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "off_peak_tasks",
+      "columns": [
+        "off_peak_task_id",
+        "server_ticket_id",
+        "title",
+        "conversation_id",
+        "session_id",
+        "prompt",
+        "permission_mode",
+        "model",
+        "thought_level",
+        "model_selection",
+        "workspace_key",
+        "workspace_path",
+        "workspace_identity",
+        "status",
+        "queued_at",
+        "started_at",
+        "ended_at",
+        "failure_reason",
+        "files_changed",
+        "settled_at",
+        "history_deleted_at",
+        "registered_at",
+        "schedulable",
+        "queue_position",
+        "next_poll_at",
+        "claim_running",
+        "claimed_at",
+        "attempt_count",
+        "last_error",
+        "created_at",
+        "updated_at",
+        "project_id",
+        "host_id",
+        "additional_directories"
+      ],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "hosts",
+      "columns": [],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "projects",
+      "columns": [],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "project_roots",
+      "columns": [],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "remote_project_entries",
+      "columns": [],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "session_creation_commands",
+      "columns": [],
+      "rows": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ]
+}

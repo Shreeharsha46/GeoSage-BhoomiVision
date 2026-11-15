@@ -1,0 +1,5 @@
+# Snapshot file
+# Unset all aliases to avoid conflicts with functions
+unalias -a 2>/dev/null || true
+shopt -s expand_aliases
+export PATH='/c/Users/SHREEHARSHA/bin:/mingw64/bin:/usr/local/bin:/usr/bin:/bin:/mingw64/bin:/usr/bin:/c/Users/SHREEHARSHA/bin:/c/Windows/system32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0:/c/Windows/System32/OpenSSH:/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/c/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR:/c/Program Files/nodejs:/cmd:/c/Users/SHREEHARSHA/AppData/Local/Microsoft/WindowsApps:/c/Users/SHREEHARSHA/AppData/Local/Programs/Microsoft VS Code/bin:/c/Users/SHREEHARSHA/AppData/Roaming/npm:/c/Users/SHREEHARSHA/AppData/Local/Python/bin:/c/Users/SHREEHARSHA/AppData/Local/Programs/Ollama:/c/Users/SHREEHARSHA/AppData/Local/Programs/Microsoft VS Code/bin/copilot-shim:/c/Users/SHREEHARSHA/AppData/Local/Programs/ZCode/resources/tools/ripgrep:/c/Users/SHREEHARSHA/AppData/Local/Programs/ZCode/resources/tools/ugrep:/c/Program Files/nodejs:/usr/bin/vendor_perl:/usr/bin/core_perl'

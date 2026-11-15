@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T12:15:37.445Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Reviews{% endblock %}\n{% block page_title %}Verification Queue{% endblock %}\n{% block content %}\n<div class=\"card bg-gs-card border-gs\">\n    <table class=\"table table-dark table-hover\">\n        <thead><tr><th>Parcel</th><th>Analysis Date</th><th>Status</th><th>Action</th></tr></thead>\n        <tbody>\n            {% for a in queue %}\n            <tr>\n                <td>{{ a.analysis.parcel.parcel_name }}</td>\n                <td>{{ a.analysis.analysis_date.strftime('%Y-%m-%d') }}</td>\n                <td>{{ status_labels.get(a.status) }}</td>\n                <td>\n                    {% if a.can_review %}\n                    <a href=\"{{ url_for('reviews.index') }}\" class=\"btn btn-sm btn-primary\">Review</a>\n                    {% endif %}\n                </td>\n            </tr>\n            {% endfor %}\n        </tbody>\n    </table>\n</div>\n{% endblock %}\n",
+      "afterContentLength": 907,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\reviews\\index.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "Write_0ds3fbrkg8xd",
+  "toolName": "Write",
+  "version": 1
+}

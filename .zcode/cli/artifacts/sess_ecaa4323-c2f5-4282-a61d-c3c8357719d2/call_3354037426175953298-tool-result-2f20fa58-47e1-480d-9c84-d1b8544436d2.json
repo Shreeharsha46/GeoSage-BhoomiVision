@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T12:13:06.453Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Analysis #{{ analysis.id }}{% endblock %}\n{% block page_title %}Analysis Result #{{ analysis.id }}{% endblock %}\n{% block content %}\n<div class=\"row g-4\">\n  <div class=\"col-12\">\n    <div class=\"card bg-gs-card border-gs p-3\">\n        <h4>{{ analysis.parcel.parcel_name }}</h4>\n        <p>{{ analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }} | {{ analysis.review_priority }} priority</p>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n      <div class=\"card-header border-gs\">Visual Results</div>\n      <div class=\"card-body\">\n        {% for key in artifact_keys %}\n          {% if analysis.artifacts and (analysis.artifacts|from_json).get(key) %}\n          <div class=\"mb-3\">\n             <h6>{{ key|title }}</h6>\n             <img src=\"{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}\" class=\"img-fluid border-gs\">\n          </div>\n          {% endif %}\n        {% endfor %}\n      </div>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n        <div class=\"card-header border-gs\">Flagged Regions</div>\n        <div class=\"card-body\">\n            {% for region in regions %}\n            <div class=\"alert alert-warning border-gs mb-2\">\n                <strong>Region {{ loop.index }}</strong> - {{ region.explanation }}\n            </div>\n            {% endfor %}\n        </div>\n    </div>\n  </div>\n</div>\n{% endblock %}\n",
+      "afterContentLength": 1484,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\analysis\\detail.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_3354037426175953298",
+  "toolName": "Write",
+  "version": 1
+}

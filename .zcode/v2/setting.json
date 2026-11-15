@@ -1,0 +1,78 @@
+{
+  "recentProjects": [],
+  "locale": "en-US",
+  "localePreference": "system",
+  "terminalInheritSystemProfile": true,
+  "embeddedBrowserAllowInsecureCertificates": false,
+  "embeddedBrowserViewportPreference": {
+    "mode": "normal",
+    "viewport": {
+      "width": 393,
+      "height": 852
+    },
+    "zoom": "fit"
+  },
+  "computerUseComposerEntryHidden": true,
+  "taskAutoArchiveEnabled": false,
+  "taskAutoArchiveResetVersion": 1,
+  "taskAutoArchiveOlderThanDays": 30,
+  "closeToTrayOnWindows": true,
+  "closeToTrayOnWindowsMigrationInitialized": true,
+  "closeToTrayLinuxMigrationInitialized": false,
+  "keepAwakeWhileRunning": false,
+  "desktopWindowSize": {
+    "width": 1202,
+    "height": 804,
+    "maximized": true
+  },
+  "desktopChromiumHardwareAccelerationEnabled": true,
+  "messageStreamShowReasoning": true,
+  "messageStreamShowReasoningMigrationInitialized": true,
+  "messageStreamShowTodos": false,
+  "toolGroupingExploreEnabled": true,
+  "toolGroupingTerminalEnabled": true,
+  "toolGroupingChangesEnabled": false,
+  "zcodeInteractionBehavior": "queue",
+  "askUserQuestionAutoResolutionEnabled": true,
+  "modelIoFullRetentionEnabled": false,
+  "enabledBuiltinAgentCliProviders": [
+    "glm"
+  ],
+  "startPlanRecommendationDismissed": false,
+  "providerFamilyConnectionSelections": {
+    "zai": {
+      "kind": "individual-coding-plan"
+    }
+  },
+  "providerFamilyDomain": "zai",
+  "providerFamilyDomainUpdatedAt": 1794155867372,
+  "providerFamilyDomainMigrated": true,
+  "nativeSearchEnhancementsEnabled": true,
+  "toolSearchMode": "off",
+  "onboardingOccupation": "student",
+  "proactiveSuggestionsEnabled": false,
+  "memoryEnabled": false,
+  "lastWorkspaceSession": [],
+  "lastActiveWorkspace": {
+    "kind": "local",
+    "workspacePath": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91",
+    "workspacePurpose": "conversation"
+  },
+  "sourceServers": [],
+  "connectionProfiles": [],
+  "sourceServerWorkspaceHistory": [],
+  "sourceServerDirectoryMigrationVersion": 1,
+  "lastActiveTabIndex": 0,
+  "receivePreviewUpdates": false,
+  "autoDownloadAndInstallUpdates": false,
+  "skippedElectronUpdateVersions": {},
+  "settingsSyncFirstRunPromptHandled": true,
+  "webRemoteControlRelayV2Device": {
+    "deviceSid": "d_8UZvT9J7n76x6JrKon4rrm",
+    "userId": "d3fc23df-c8b5-408c-a88b-a4b583dec6dd",
+    "endpointOrigin": "https://zcode.z.ai"
+  },
+  "webRemoteControlLastEnabledContext": {
+    "workspacePath": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91"
+  }
+}

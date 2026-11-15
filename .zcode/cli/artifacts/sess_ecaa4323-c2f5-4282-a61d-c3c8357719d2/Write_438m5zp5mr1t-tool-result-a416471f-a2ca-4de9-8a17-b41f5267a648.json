@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T12:17:01.031Z",
+  "files": [
+    {
+      "afterContent": "import os\nimport sys\nfrom pathlib import Path\n\nPROJECT_ROOT = Path(__file__).parent if '__file__' in globals() else Path.cwd()\n\n# Set up environment for the application\ntry:\n    from app import create_app\n    app = create_app('testing')\n\n    # Run tests\n    import pytest\n    result = pytest.main(['tests/', '-q', '--tb=short'])\n\n    sys.exit(result.retcode if result.retcode is not None else 0)\n\nexcept ImportError as e:\n    print(f\"Import error: {e}\")\n    sys.exit(1)\n",
+      "afterContentLength": 470,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\run_tests.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "Write_438m5zp5mr1t",
+  "toolName": "Write",
+  "version": 1
+}

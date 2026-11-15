@@ -56,6 +56,20 @@ class Config:
     # on a normal Windows laptop.
     MAX_ANALYSIS_WIDTH = 1600
 
+    # --- File storage backend ----------------------------------------------
+    # Options: "local" (default), "s3", "r2"
+    # For production on Render free tier, use cloud storage (S3/R2)
+    # Local filesystem is ephemeral on Render - files lost on deploy
+    STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local")
+
+    # Cloud storage credentials (set in production env)
+    AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY")
+    AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
+    AWS_S3_BUCKET = os.environ.get("AWS_S3_BUCKET")
+    # For Cloudflare R2, use S3-compatible endpoint
+    S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL")
+
 
 class DevelopmentConfig(Config):
     """Local development - interactive debugger enabled."""
@@ -72,8 +86,11 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
-    """Deployment profile - debugger disabled."""
+    """Deployment profile - debugger disabled, secure defaults."""
     DEBUG = False
+    TESTING = False
+    # Ensure SECRET_KEY is set via environment in production
+    SEED_DEMO_USERS = False  # Don't auto-create demo accounts in production
 
 
 # Name used in FLASK_CONFIG environment variable -> config class

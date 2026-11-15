@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:00:18.402Z",
+  "files": [
+    {
+      "afterContent": "# ---------------------------------------------------------------------------\n# GeoSage - Python dependencies (all free & open source, no paid APIs)\n# Install:  pip install -r requirements.txt\n# ---------------------------------------------------------------------------\n\n# Web framework & database\nFlask>=3.0\nFlask-SQLAlchemy>=3.1\nSQLAlchemy>=2.0\npython-dotenv>=1.0\n\n# AI / computer vision stack\nnumpy>=1.26\nopencv-python>=4.9\nPillow>=10.2\nscikit-image>=0.23\nscikit-learn>=1.4\n\n# Geospatial processing\nShapely>=2.0\nGeoPandas>=0.14\nrasterio>=1.3\nfolium>=0.16\n\n# Reports & charts\nmatplotlib>=3.8\nReportLab>=4.1\n\n# Testing\npytest>=8.0\n",
+      "afterContentLength": 633,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\requirements.txt",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_f48b12921a414f63af9c4c5f",
+  "toolName": "Write",
+  "version": 1
+}

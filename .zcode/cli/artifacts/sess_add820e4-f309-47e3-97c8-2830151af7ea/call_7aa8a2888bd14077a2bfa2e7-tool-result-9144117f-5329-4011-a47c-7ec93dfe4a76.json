@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:23:51.296Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nShared route helpers: ownership checks and permission-scoped queries.\n\nSecurity rule: analysts may only ever reach their own parcels/images/\nanalyses/reports; administrators may reach everything. These checks run\non the backend for every protected resource (never only in the UI).\n\"\"\"\nfrom flask import abort\nfrom flask_login import current_user\nfrom sqlalchemy import inspect as sql_inspect\n\nfrom database.db import db\nfrom database.models import AnalysisResult, LandParcel, User\n\n\ndef is_admin():\n    return current_user.is_authenticated and current_user.role == \"admin\"\n\n\ndef scope_parcels(query):\n    \"\"\"Return the parcel query limited to what the current user may see.\"\"\"\n    if is_admin():\n        return query\n    return query.filter_by(user_id=current_user.id)\n\n\ndef get_parcel_or_denied(parcel_id):\n    \"\"\"Fetch a parcel owned by the current user (or any parcel for admins).\"\"\"\n    parcel = db.session.get(LandParcel, parcel_id)\n    if parcel is None:\n        abort(404)\n    if parcel.user_id != current_user.id and not is_admin():\n        abort(403)  # cross-user access attempt\n    return parcel\n\n\ndef get_analysis_or_denied(analysis_id):\n    \"\"\"Fetch an analysis whose parcel is owned by the current user.\"\"\"\n    analysis = db.session.get(AnalysisResult, analysis_id)\n    if analysis is None:\n        abort(404)\n    if analysis.parcel.user_id != current_user.id and not is_admin():\n        abort(403)\n    return analysis\n\n\ndef can_review():\n    \"\"\"Only administrators record verification decisions (Stage 6).\"\"\"\n    return is_admin()\n\n\ndef all_users():\n    \"\"\"List users (admin-only helper).\"\"\"\n    if not is_admin():\n        abort(403)\n    return db.session.query(User).order_by(User.created_at).all()\n\n\ndef db_tables():\n    return set(sql_inspect(db.engine).get_table_names())\n",
+      "afterContentLength": 1795,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\helpers.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_7aa8a2888bd14077a2bfa2e7",
+  "toolName": "Write",
+  "version": 1
+}

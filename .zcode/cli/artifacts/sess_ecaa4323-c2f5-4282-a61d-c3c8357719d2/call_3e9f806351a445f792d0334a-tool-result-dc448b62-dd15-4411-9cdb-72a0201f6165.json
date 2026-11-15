@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-10T12:25:20.339Z",
+  "files": [
+    {
+      "beforeContent": "{% extends \"base.html\" %}\n{% block title %}New Analysis{% endblock %}\n{% block page_title %}Run AI Image Comparison{% endblock %}\n{% block content %}\n<div class=\"row g-4\">\n  <div class=\"col-lg-8\">\n    <div class=\"card bg-gs-card border-gs\">\n      <div class=\"card-body p-4\">\n        <form method=\"POST\" enctype=\"multipart/form-data\">\n          <input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n          \n          <div class=\"mb-3\">\n            <label class=\"form-label text-gs\">Select Land Parcel</label>\n            <select name=\"parcel_id\" class=\"form-select bg-dark text-light border-gs\" required>\n              <option value=\"\">Choose parcel...</option>\n              {% for p in parcels %}\n              <option value=\"{{ p.id }}\" {% if selected_parcel == p.id %}selected{% endif %}>{{ p.parcel_name }} {% if p.location %}({{ p.location }}){% endif %}</option>\n              {% endfor %}\n            </select>\n          </div>\n\n          <div class=\"row g-3 mb-3\">\n            <div class=\"col-md-6\">\n              <label class=\"form-label text-gs\">Previous Image (Old)</label>\n              <input type=\"file\" name=\"old_image\" class=\"form-control bg-dark text-light border-gs\">\n              <div class=\"form-text text-muted\">Upload JPG, PNG, TIFF</div>\n            </div>\n            <div class=\"col-md-6\">\n              <label class=\"form-label text-gs\">Capture Date (Old)</label>\n              <input type=\"date\" name=\"old_image_date\" class=\"form-control bg-dark text-light border-gs\">\n            </div>\n          </div>\n\n          <div class=\"row g-3 mb-3\">\n            <div class=\"col-md-6\">\n              <label class=\"form-label text-gs\">Recent Image (Current)</label>\n              <input type=\"file\" name=\"new_image\" class=\"form-control bg-dark text-light border-gs\">\n              <div class=\"form-text text-muted\">Upload JPG, PNG, TIFF</div>\n            </div>\n            <div class=\"col-md-6\">\n              <label class=\"form-label text-gs\">Capture Date (Recent)</label>\n              <input type=\"date\" name=\"new_image_date\" class=\"form-control bg-dark text-light border-gs\">\n            </div>\n          </div>\n\n          <div class=\"mb-4\">\n            <label class=\"form-label text-gs\">Optional Boundary File (GeoJSON / KML)</label>\n            <input type=\"file\" name=\"boundary_file\" class=\"form-control bg-dark text-light border-gs\">\n          </div>\n\n          <button type=\"submit\" class=\"btn btn-success\"><i class=\"bi bi-play-fill\"></i> Run Analysis Pipeline</button>\n        </form>\n      </div>\n    </div>\n  </div>\n  <div class=\"col-lg-4\">\n    <div class=\"card bg-gs-card border-gs\">\n      <div class=\"card-body\">\n        <h5 class=\"text-gs\">Pipeline Workflow</h5>\n        <p class=\"small text-muted\">GeoSage performs real computer vision registration (ORB + RANSAC) and computes visual change percentage over the valid overlap.</p>\n        <hr class=\"border-secondary\">\n        <div class=\"small text-muted\">\n          <i class=\"bi bi-info-circle text-info\"></i> All outputs are preliminary screening aids and require human verification.\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n{% endblock %}\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\analysis\\new.html",
+      "structuredPatch": [
+        {
+          "oldStart": 8,
+          "oldLines": 7,
+          "newStart": 8,
+          "newLines": 7,
+          "lines": [
+            "       <div class=\"card-body p-4\">",
+            "         <form method=\"POST\" enctype=\"multipart/form-data\">",
+            "           <input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">",
+            "-          ",
+            "+",
+            "           <div class=\"mb-3\">",
+            "             <label class=\"form-label text-gs\">Select Land Parcel</label>",
+            "             <select name=\"parcel_id\" class=\"form-select bg-dark text-light border-gs\" required>"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_3e9f806351a445f792d0334a",
+  "toolName": "Edit",
+  "version": 1
+}

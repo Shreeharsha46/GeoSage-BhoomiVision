@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:41:48.653Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nProduction WSGI entry point for GeoSage.\n\nUsed by gunicorn in production:\n    gunicorn -c gunicorn.conf.py wsgi:app\n\nOr directly:\n    gunicorn wsgi:app\n\"\"\"\nimport os\nfrom app import create_app\n\n# Determine config from environment; default to production\nconfig_name = os.environ.get(\"FLASK_CONFIG\", \"production\")\napp = create_app(config_name)\n\nif __name__ == \"__main__\":\n    # Allow running directly for quick testing: python wsgi.py\n    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", 8000)))",
+      "afterContentLength": 504,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\wsgi.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call-272f9d28-133f-41ab-84bc-7d37eab80e0d",
+  "toolName": "Write",
+  "version": 1
+}

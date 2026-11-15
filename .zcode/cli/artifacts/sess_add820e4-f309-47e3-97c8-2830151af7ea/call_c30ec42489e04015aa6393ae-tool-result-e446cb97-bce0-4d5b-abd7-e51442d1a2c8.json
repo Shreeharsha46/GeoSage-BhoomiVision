@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:30:12.541Z",
+  "files": [
+    {
+      "afterContent": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"csrf-token\" content=\"{{ csrf_token() }}\">\n<title>{% block title %}{{ self.title() }}{% endblock %} · GeoSage</title>\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}\">\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}\">\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='css/style.css') }}\">\n</head>\n<body>\n<div class=\"auth-wrap\">\n  <div class=\"auth-card\">\n    <div class=\"text-center mb-4\">\n      <div style=\"font-size:1.7rem;font-weight:700;\">Geo<span style=\"color:var(--green)\">Sage</span></div>\n      <div style=\"font-size:.68rem;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;\">BHOOMI VISION</div>\n    </div>\n    {% with messages = get_flashed_messages(with_categories=true) %}\n      {% for category, message in messages %}\n        <div class=\"alert alert-{{ 'danger' if category == 'danger' else ('warning' if category == 'warning' else 'info') }} py-2 small\">\n          {{ message }}\n        </div>\n      {% endfor %}\n    {% endwith %}\n    {% block auth_content %}{% endblock %}\n  </div>\n</div>\n</body>\n</html>\n",
+      "afterContentLength": 1297,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\auth\\base_auth.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_c30ec42489e04015aa6393ae",
+  "toolName": "Write",
+  "version": 1
+}

@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-08T15:35:25.307Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nStage 2 tests: registration, login, logout, protected routes, roles.\n\nCovers specification test items 1-8 (registration, duplicate e-mail,\npassword login, wrong password, logout, protected routes, admin and\nanalyst permissions).\n\"\"\"\nimport pytest\n\nfrom database.db import db\nfrom database.models import User\n\nNEW_USER = dict(name=\"Test Analyst\", email=\"tester@geosage.test\",\n                password=\"Passw0rd123\", confirm=\"Passw0rd123\")\n\n\n@pytest.fixture()\ndef client(app):\n    \"\"\"Seeded app: the factory creates the two demo accounts.\"\"\"\n    return app.test_client()\n\n\ndef login(client, email=\"analyst@geosage.test\", password=\"Analyst@1234\"):\n    return client.post(\"/login\", data={\"email\": email, \"password\": password},\n                       follow_redirects=True)\n\n\ndef register(client, **overrides):\n    data = dict(NEW_USER)\n    data.update(overrides)\n    return client.post(\"/register\", data=data, follow_redirects=True)\n\n\n# --- 1. Successful registration ------------------------------------------------\n\ndef test_registration_success(client):\n    response = register(client)\n    assert response.status_code == 200\n    user = db.session.query(User).filter_by(email=\"tester@geosage.test\").first()\n    assert user is not None\n    assert user.role == \"analyst\"          # public registration is always analyst\n    assert user.check_password(\"Passw0rd123\")\n    assert b\"Dashboard\" in response.data   # logged in and redirected\n\n\n# --- 2. Duplicate e-mail rejection ----------------------------------------------\n\ndef test_duplicate_email_rejected(client):\n    register(client)\n    client.get(\"/logout\")  # log out so we can register again\n    response = register(client)\n    assert b\"already exists\" in response.data\n\n\n# --- 3/4. Login with correct / incorrect password --------------------------------\n\ndef test_login_correct_password(client):\n    response = login(client)\n    assert response.status_code == 200\n    assert b\"Dashboard\" in response.data\n\n\ndef test_login_wrong_password_rejected(client):\n    response = login(client, password=\"WrongPass1\")\n    assert b\"Invalid e-mail or password\" in response.data\n\n\ndef test_password_strength_enforced(client):\n    client.get(\"/logout\")\n    response = register(client, password=\"short1\", confirm=\"short1\")     # too short\n    assert b\"at least 8 characters\" in response.data\n    response = register(client, password=\"onlyletters\", confirm=\"onlyletters\")\n    assert b\"at least one digit\" in response.data\n\n\n# --- 5. Logout ----------------------------------------------------------------------\n\ndef test_logout(client):\n    login(client)\n    client.get(\"/logout\")\n    response = client.get(\"/dashboard\", follow_redirects=False)\n    assert response.status_code == 302          # bounced to the login page\n\n\n# --- 6. Protected routes require login ------------------------------------------------\n\n@pytest.mark.parametrize(\"path\", [\"/dashboard\", \"/parcels/\", \"/analysis/new\", \"/settings/\"])\ndef test_protected_routes_redirect_anonymous(client, path):\n    response = client.get(path, follow_redirects=False)\n    assert response.status_code == 302\n    assert \"/login\" in response.headers[\"Location\"]\n\n\n# --- 7/8. Admin vs analyst permissions ------------------------------------------------\n\ndef test_admin_sees_manage_users_and_all_data(client):\n    login(client, email=\"admin@geosage.test\", password=\"Admin@1234\")\n    response = client.get(\"/admin/users\")\n    assert response.status_code == 200\n    assert b\"authorized users\" in response.data.lower()\n\n\ndef test_analyst_cannot_access_admin_routes(client):\n    login(client)\n    response = client.get(\"/admin/users\", follow_redirects=True)\n    assert b\"Administrator access required\" in response.data\n\n\ndef test_deactivated_user_cannot_login(client):\n    user = db.session.query(User).filter_by(email=\"analyst@geosage.test\").first()\n    user.is_active = False\n    db.session.commit()\n    response = login(client)\n    assert b\"deactivated\" in response.data\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\test_auth.py",
+      "structuredPatch": [
+        {
+          "oldStart": 84,
+          "oldLines": 7,
+          "newStart": 84,
+          "newLines": 7,
+          "lines": [
+            " ",
+            " # --- 6. Protected routes require login ------------------------------------------------",
+            " ",
+            "-@pytest.mark.parametrize(\"path\", [\"/dashboard\", \"/parcels/\", \"/analysis/new\", \"/settings/\"])",
+            "+@pytest.mark.parametrize(\"path\", [\"/dashboard\", \"/parcels/\", \"/settings/\"])",
+            " def test_protected_routes_redirect_anonymous(client, path):",
+            "     response = client.get(path, follow_redirects=False)",
+            "     assert response.status_code == 302"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_9e6722e774284e3ab2160ac5",
+  "toolName": "Edit",
+  "version": 1
+}

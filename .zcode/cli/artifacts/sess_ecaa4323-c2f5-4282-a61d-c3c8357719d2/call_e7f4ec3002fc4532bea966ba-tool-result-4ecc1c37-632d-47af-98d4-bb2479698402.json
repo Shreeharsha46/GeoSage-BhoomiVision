@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-10T11:39:05.577Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nGeoSage - Classical land-use baseline (Stage 5.1).\n\nAn explicitly LABELLED heuristic computer-vision baseline. It is NOT a\ntrained machine-learning model and its scores are NOT calibrated\nprobabilities. Segmentation uses HSV colour ranges plus simple texture\nand edge statistics:\n\n  vegetation   strong green dominance\n  agriculture  yellow-green dominance (crops / fields)\n  built-up     low saturation + high value + high edge density\n  bare soil    orange/brown dominance\n  water        blue dominance with low texture\n  other        everything else\n\nEach category's share of the valid scene area is returned. Categories\noverlap by design of colour perception; proportions are observations,\nnot predictions. Where a pretrained segmentation model is impractical\n(no download, offline requirement), this baseline gives an honest first\nscreen and is always presented as such.\n\"\"\"\nimport cv2\nimport numpy as np\n\nCATEGORIES = [\"vegetation\", \"agriculture\", \"builtup\", \"bare_soil\", \"water\", \"other\"]\n\nCATEGORY_LABELS = {\n    \"vegetation\": \"Vegetation\",\n    \"agriculture\": \"Agricultural land\",\n    \"builtup\": \"Built-up areas\",\n    \"bare_soil\": \"Bare soil\",\n    \"water\": \"Water bodies\",\n    \"other\": \"Other / mixed\",\n}\n\n# HSV ranges (OpenCV hue is 0-179): category -> (lower bound, upper bound)\nRANGES = {\n    \"vegetation\": ((35, 40, 40), (85, 255, 255)),\n    \"agriculture\": ((20, 60, 60), (35, 255, 255)),\n    \"water\": ((90, 30, 30), (130, 255, 200)),\n    \"bare_soil\": ((10, 60, 60), (20, 255, 255)),\n}\n\nMETHOD = \"classical HSV segmentation baseline (not a trained model)\"\n\n\ndef _edge_density(gray):\n    \"\"\"Share of strong edge pixels - built-up surfaces are edge-rich.\"\"\"\n    edges = cv2.Canny(gray, 60, 150)\n    return float(np.count_nonzero(edges)) / edges.size\n\n\ndef classify_landuse(bgr):\n    \"\"\"Compute category proportions for one BGR image.\n\n    Returns {\"proportions\": {cat: 0..1}, \"edge_density\": float,\n             \"method\": METHOD, \"segmentation_png\": bytes or None}.\n    \"\"\"\n    height, width = bgr.shape[:2]\n    small = cv2.resize(bgr, (width // 2, height // 2), interpolation=cv2.INTER_AREA)\n    hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)\n    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)\n    total = small.shape[0] * small.shape[1]\n\n    hue, sat, val = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]\n\n    counts = {cat: 0 for cat in CATEGORIES}\n    for cat, (lo, hi) in {**RANGES, \"bare_soil\": BARE_SOIL}.items():\n        mask = cv2.inRange(hsv, np.array(lo, np.uint8), np.array(hi, np.uint8))\n        counts[cat] = int(np.count_nonzero(mask))\n\n    # Built-up: desaturated, bright, edge-dense surfaces.\n    edges = cv2.Canny(gray, 60, 150)\n    edge_density = float(np.count_nonzero(edges)) / edges.size\n    neutral = (sat < 60) & (val > 90)\n    neutral_count = int(np.count_nonzero(neutral))\n\n    classified = sum(counts.values())\n    if classified < total:\n        # Remaining neutral pixels lean built-up when the scene is edge-rich.\n        counts[\"builtup\"] += int(neutral_count * (0.65 if edge_density > 0.08 else 0.25))\n    counts[\"builtup\"] = min(counts[\"builtup\"], total)\n\n    # Assign leftovers to 'other' so proportions always sum to ~1.\n    assigned = sum(min(c, total) for c in counts.values())\n    counts[\"other\"] = max(total - assigned, 0)\n\n    proportions = {cat: counts[cat] / total for cat in CATEGORIES}\n    return {\n        \"proportions\": {k: round(v, 4) for k, v in proportions.items()},\n        \"edge_density\": round(edge_density, 4),\n        \"method\": METHOD,\n        \"segmentation_png\": _segmentation_png(small, hsv, neutral),\n    }\n\n\ndef _segmentation_png(small_bgr, hsv, neutral_mask):\n    \"\"\"Colour-coded segmentation overview image (PNG bytes).\"\"\"\n    canvas = np.zeros_like(small_bgr)\n    canvas[(hsv[:, :, 0] >= 35) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] >= 40)] = (40, 160, 40)\n    canvas[(hsv[:, :, 0] >= 20) & (hsv[:, :, 0] < 35) & (hsv[:, :, 1] >= 60)] = (40, 140, 220)\n    canvas[(hsv[:, :, 0] >= 10) & (hsv[:, :, 0] < 20) & (hsv[:, :, 1] >= 60)] = (60, 110, 190)\n    canvas[(hsv[:, :, 0] >= 90) & (hsv[:, :, 0] <= 130) & (hsv[:, :, 1] >= 30)] = (220, 120, 40)\n    canvas[neutral_mask] = (170, 170, 170)\n    ok, buffer = cv2.imencode(\".png\", canvas)\n    return buffer.tobytes() if ok else None\n\n\ndef compare_landuse(old_result, new_result):\n    \"\"\"Per-category transition table between the two observations.\"\"\"\n    transitions = []\n    old_p, new_p = old_result[\"proportions\"], new_result[\"proportions\"]\n    for cat in CATEGORIES:\n        delta = new_p[cat] - old_p[cat]\n        if abs(delta) >= 0.005:  # ignore sub-0.5% jitter\n            direction = \"increase\" if delta > 0 else \"decrease\"\n            transitions.append({\n                \"category\": cat,\n                \"label\": CATEGORY_LABELS[cat],\n                \"old\": old_p[cat],\n                \"new\": new_p[cat],\n                \"delta\": round(delta, 4),\n                \"direction\": direction,\n            })\n    transitions.sort(key=lambda t: abs(t[\"delta\"]), reverse=True)\n    return transitions\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\modules\\landuse.py",
+      "structuredPatch": [
+        {
+          "oldStart": 65,
+          "oldLines": 7,
+          "newStart": 65,
+          "newLines": 7,
+          "lines": [
+            "     hue, sat, val = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]",
+            " ",
+            "     counts = {cat: 0 for cat in CATEGORIES}",
+            "-    for cat, (lo, hi) in {**RANGES, \"bare_soil\": BARE_SOIL}.items():",
+            "+    for cat, (lo, hi) in RANGES.items():",
+            "         mask = cv2.inRange(hsv, np.array(lo, np.uint8), np.array(hi, np.uint8))",
+            "         counts[cat] = int(np.count_nonzero(mask))",
+            " "
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_e7f4ec3002fc4532bea966ba",
+  "toolName": "Edit",
+  "version": 1
+}

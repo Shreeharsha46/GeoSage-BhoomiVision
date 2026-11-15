@@ -1,0 +1,8 @@
+{
+  "hash": "ca3058f8f5428122610ba270afc6e27d02b06af39dbeaed069324248605a0396",
+  "marketplace": "zcode-plugins-official",
+  "plugin": "node-repl-host",
+  "pluginVersion": "0.7.0",
+  "source": "filesystem",
+  "version": 1
+}

@@ -1,0 +1,62 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PRC-001",
+        "location": "Sector 12, Zone A",
+        "area_ha": 2.3,
+        "status": "analyzed"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [77.5946, 12.9716],
+          [77.5956, 12.9716],
+          [77.5956, 12.9726],
+          [77.5946, 12.9726],
+          [77.5946, 12.9716]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PRC-002",
+        "location": "Sector 7, Zone B",
+        "area_ha": 1.8,
+        "status": "pending"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [77.6000, 12.9700],
+          [77.6010, 12.9700],
+          [77.6010, 12.9710],
+          [77.6000, 12.9710],
+          [77.6000, 12.9700]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PRC-003",
+        "location": "Sector 19, Zone C",
+        "area_ha": 3.1,
+        "status": "alert"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [77.5900, 12.9750],
+          [77.5915, 12.9750],
+          [77.5915, 12.9765],
+          [77.5900, 12.9765],
+          [77.5900, 12.9750]
+        ]]
+      }
+    }
+  ]
+}

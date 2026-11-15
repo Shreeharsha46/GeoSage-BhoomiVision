@@ -1,0 +1,183 @@
+﻿import { useState, useEffect } from 'react';
+import { Loader2, Download, Eye, Zap, BarChart2, AlertTriangle } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
+
+const API_BASE = 'http://127.0.0.1:8000';
+
+export default function LandCoverView() {
+const [meta, setMeta] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [classifying, setClassifying] = useState(false);
+  const [result, setResult] = useState(null);
+  const [featureInput, setFeatureInput] = useState('');
+  const { success, error, info } = useToast();
+
+  useEffect(() => {
+    fetch(`${API_BASE}/model/meta`)
+      .then(r => r.json())
+      .then(data => setMeta(data))
+      .catch(() => error('Failed to load model metadata'));
+  }, [error]);
+
+  const handleClassify = async () => {
+    const vals = featureInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+    if (vals.length !== 36) {
+      error('Please provide exactly 36 comma-separated numeric features');
+      return;
+    }
+    setClassifying(true);
+    try {
+      const resp = await fetch(`${API_BASE}/classify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features: vals })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'Classification failed');
+      setResult(data);
+      success(`Classified as: ${data.predicted_class}`);
+    } catch (e) {
+      error(e.message);
+    } finally {
+      setClassifying(false);
+    }
+  };
+
+  const loadSample = () => {
+    const sample = Array.from({ length: 36 }, () => (Math.random() - 0.5) * 4).map(v => v.toFixed(4));
+    setFeatureInput(sample.join(', '));
+  };
+
+  const clearInput = () => setFeatureInput('');
+
+  if (!meta) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', justifyContent: 'center', height: '300px' }}>
+        <Loader2 className="animate-spin" size={48} />
+        <p>Loading model metadataâ€¦</p>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+{/* Model Info Card */}
+      <div className="glass-card" style={{ padding: '24px' }}>
+        <h2 style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Zap size={24} /> Land-Cover Classification Model
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 16 }}>
+          <div className="glass-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Overall Accuracy</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-emerald)' }}>{(meta.test_accuracy * 100).toFixed(2)}%</div>
+          </div>
+          <div className="glass-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Classes</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{meta.class_names?.length || 4}</div>
+          </div>
+          <div className="glass-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Features</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{meta.feature_names?.length || 36}</div>
+{/* Classification Input */}
+      <div className="glass-card" style={{ padding: '24px' }}>
+        <h3 style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Zap size={20} /> Test Classification
+        </h3>
+        <p style={{ color: 'var(--text-muted)', marginBottom: 16, fontSize: '0.9rem' }}>
+          Enter 36 comma-separated numeric features (e.g., spectral band values, texture metrics).
+          The model will return the predicted land-cover class and class probabilities.
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: '700px' }}>
+          <textarea
+            value={featureInput}
+            onChange={e => setFeatureInput(e.target.value)}
+            placeholder="0.123, -0.456, 0.789, ... (36 values)"
+            style={{
+              padding: 12,
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-color)',
+              background: 'var(--bg-secondary)',
+              color: 'var(--text-primary)',
+              fontFamily: 'monospace',
+              fontSize: '0.85rem',
+              minHeight: 100,
+              resize: 'vertical'
+            }}
+            rows={3}
+          />
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <button
+              className="btn btn-primary"
+              onClick={handleClassify}
+              disabled={classifying}
+            >
+              {classifying ? (
+                <> <Loader2 className="animate-spin" size={16} /> Classifyingâ€¦ </>)
+              : (
+                <> <Zap size={16} /> Classify </>
+              )}
+            </button>
+            <button className="btn btn-secondary" onClick={loadSample}>
+              <Zap size={16} /> Load Random Sample
+            </button>
+            <button className="btn btn-ghost" onClick={clearInput}>
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+{/* Result Display */}
+      {result && (
+        <div className="glass-card" style={{ padding: '24px' }}>
+          <h3 style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Eye size={20} /> Classification Result
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 16 }}>
+            <div className="glass-card" style={{ padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Predicted Class</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-emerald)' }}>{result.predicted_class}</div>
+            </div>
+            <div className="glass-card" style={{ padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Model Accuracy</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{(result.model_accuracy * 100).toFixed(2)}%</div>
+            </div>
+          </div>
+          <div>
+            <h4 style={{ marginBottom: 8 }}>Class Probabilities</h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+              {Object.entries(result.probabilities).map(([cls, prob]) => (
+                <div key={cls} className="glass-card" style={{ padding: 12 }}>
+                  <div style={{ fontWeight: 600 }}>{cls}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>{(prob * 100).toFixed(2)}%</div>
+                  <div style={{ height: 8, background: 'var(--bg-secondary)', borderRadius: 4, marginTop: 4, overflow: 'hidden' }}>
+                    <div style={{ width: `${prob * 100}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan))', transition: 'width 0.3s' }}></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Disclaimer */}
+      <div className="glass-card" style={{ padding: '16px', border: '1px solid var(--border-color)', background: 'rgba(251,191,36,0.1)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+          <AlertTriangle size={20} color="#fbbf24" style={{ flexShrink: 0 }} />
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            <strong>Preliminary Results:</strong> This classification is based on a demonstration model trained on synthetic data.
+            Results should not be used for land-use decisions, legal boundaries, or environmental compliance.
+            Real deployment requires calibrated multi-spectral imagery, proper feature extraction, and validation with ground truth.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+          </div>
+        </div>
+        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+          <strong>Note:</strong> This model is a demonstration trained on synthetic data.
+          It expects a 36-dimensional feature vector (e.g., spectral bands, texture metrics).
+          Real deployment would require multi-spectral imagery and feature extraction pipeline.
+        </div>
+      </div>

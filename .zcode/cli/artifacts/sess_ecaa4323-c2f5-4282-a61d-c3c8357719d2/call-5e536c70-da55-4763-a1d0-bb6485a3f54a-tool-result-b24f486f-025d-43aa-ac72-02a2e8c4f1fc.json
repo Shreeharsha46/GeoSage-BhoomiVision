@@ -1,0 +1,36 @@
+{
+  "createdAt": "2026-11-10T14:42:50.364Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nGeoSage - Application configuration.\n\nAll paths, limits and feature flags live in this single file so the rest\nof the code never hard-codes locations. Sensitive values (secret key,\ndatabase URL) can be overridden through a local .env file - see .env.example.\n\"\"\"\nimport os\nfrom pathlib import Path\n\nfrom dotenv import load_dotenv\n\n# Project root (the folder that contains this file)\nBASE_DIR = Path(__file__).resolve().parent\nload_dotenv(BASE_DIR / \".env\")\n\n\nclass Config:\n    \"\"\"Base configuration shared by every environment.\"\"\"\n\n    # --- Core Flask settings ---------------------------------------------\n    SECRET_KEY = os.environ.get(\"SECRET_KEY\", \"dev-only-change-me\")\n    MAX_CONTENT_LENGTH = 32 * 1024 * 1024          # 32 MB maximum upload size\n\n    # --- CSRF protection (Flask-WTF) ---------------------------------------\n    WTF_CSRF_ENABLED = True\n\n    # Seed the two demo accounts on first run (disabled under testing)\n    SEED_DEMO_USERS = True\n\n    # --- Database ----------------------------------------------------------\n    SQLALCHEMY_DATABASE_URI = os.environ.get(\n        \"DATABASE_URL\",\n        f\"sqlite:///{(BASE_DIR / 'database' / 'geosage.db').as_posix()}\",\n    )\n    SQLALCHEMY_TRACK_MODIFICATIONS = False\n\n    # --- Upload / output directories ---------------------------------------\n    UPLOAD_FOLDER = BASE_DIR / \"uploads\"\n    OUTPUT_FOLDER = BASE_DIR / \"outputs\"\n\n    OLD_IMAGE_FOLDER = UPLOAD_FOLDER / \"old_images\"\n    RECENT_IMAGE_FOLDER = UPLOAD_FOLDER / \"recent_images\"\n    BOUNDARY_FOLDER = UPLOAD_FOLDER / \"boundaries\"\n\n    HEATMAP_FOLDER = OUTPUT_FOLDER / \"heatmaps\"\n    MASK_FOLDER = OUTPUT_FOLDER / \"masks\"\n    REPORT_FOLDER = OUTPUT_FOLDER / \"reports\"\n\n    # --- Validation rules ----------------------------------------------------\n    ALLOWED_IMAGE_EXTENSIONS = {\"jpg\", \"jpeg\", \"png\", \"tif\", \"tiff\"}\n    ALLOWED_BOUNDARY_EXTENSIONS = {\"geojson\", \"json\", \"kml\"}\n\n    # --- Analysis engine limits ---------------------------------------------\n    # Large images are downscaled before CV work so analyses stay fast\n    # on a normal Windows laptop.\n    MAX_ANALYSIS_WIDTH = 1600\n\n\nclass DevelopmentConfig(Config):\n    \"\"\"Local development - interactive debugger enabled.\"\"\"\n    DEBUG = True\n\n\nclass TestingConfig(Config):\n    \"\"\"Automated tests - isolated in-memory database, no files on disk.\"\"\"\n    TESTING = True\n    DEBUG = True\n    SQLALCHEMY_DATABASE_URI = \"sqlite:///:memory:\"\n    WTF_CSRF_ENABLED = False  # let tests POST directly\n    SEED_DEMO_USERS = False   # tests create their own users\n\n\nclass ProductionConfig(Config):\n    \"\"\"Deployment profile - debugger disabled.\"\"\"\n    DEBUG = False\n\n\n# Name used in FLASK_CONFIG environment variable -> config class\nconfig_by_name = {\n    \"development\": DevelopmentConfig,\n    \"testing\": TestingConfig,\n    \"production\": ProductionConfig,\n}\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\config.py",
+      "structuredPatch": [
+        {
+          "oldStart": 72,
+          "oldLines": 8,
+          "newStart": 72,
+          "newLines": 11,
+          "lines": [
+            " ",
+            " ",
+            " class ProductionConfig(Config):",
+            "-    \"\"\"Deployment profile - debugger disabled.\"\"\"",
+            "+    \"\"\"Deployment profile - debugger disabled, secure defaults.\"\"\"",
+            "     DEBUG = False",
+            "+    TESTING = False",
+            "+    # Ensure SECRET_KEY is set via environment in production",
+            "+    SEED_DEMO_USERS = False  # Don't auto-create demo accounts in production",
+            " ",
+            " ",
+            " # Name used in FLASK_CONFIG environment variable -> config class"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call-5e536c70-da55-4763-a1d0-bb6485a3f54a",
+  "toolName": "Edit",
+  "version": 1
+}

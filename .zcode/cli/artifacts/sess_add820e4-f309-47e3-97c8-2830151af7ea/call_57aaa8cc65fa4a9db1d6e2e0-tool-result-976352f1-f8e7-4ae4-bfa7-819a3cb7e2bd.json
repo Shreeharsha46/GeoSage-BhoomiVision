@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:02:11.267Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nShared pytest fixtures for GeoSage tests.\n\nEvery test gets a fresh application with an isolated in-memory SQLite\ndatabase, so tests never touch the real development database on disk.\n\"\"\"\nimport pytest\n\nfrom app import create_app\nfrom database.db import db\n\n\n@pytest.fixture()\ndef app():\n    \"\"\"Fresh isolated app with an empty in-memory database per test.\"\"\"\n    application = create_app(config_name=\"testing\")\n    with application.app_context():\n        db.create_all()\n        yield application\n        db.session.remove()\n        db.drop_all()\n\n\n@pytest.fixture()\ndef client(app):\n    \"\"\"Flask test client bound to the isolated app.\"\"\"\n    return app.test_client()\n",
+      "afterContentLength": 672,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\conftest.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_57aaa8cc65fa4a9db1d6e2e0",
+  "toolName": "Write",
+  "version": 1
+}

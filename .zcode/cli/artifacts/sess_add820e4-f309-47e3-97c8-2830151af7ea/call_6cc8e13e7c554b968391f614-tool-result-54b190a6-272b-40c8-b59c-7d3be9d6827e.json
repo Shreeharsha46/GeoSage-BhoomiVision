@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:30:12.554Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"auth/base_auth.html\" %}\n{% block title %}Register{% endblock %}\n{% block auth_content %}\n<h4 class=\"mb-3\">Create your analyst account</h4>\n<form method=\"post\" novalidate>\n  <input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n  <div class=\"mb-3\">\n    <label class=\"form-label\" for=\"name\">Full name</label>\n    <input class=\"form-control\" id=\"name\" name=\"name\" required\n           value=\"{{ request.form.get('name', '') }}\">\n  </div>\n  <div class=\"mb-3\">\n    <label class=\"form-label\" for=\"email\">E-mail</label>\n    <input class=\"form-control\" type=\"email\" id=\"email\" name=\"email\" required\n           value=\"{{ request.form.get('email', '') }}\">\n  </div>\n  <div class=\"mb-3\">\n    <label class=\"form-label\" for=\"password\">Password</label>\n    <input class=\"form-control\" type=\"password\" id=\"password\" name=\"password\" required>\n    <div class=\"form-text\">Minimum 8 characters, with at least one letter and one digit.</div>\n  </div>\n  <div class=\"mb-3\">\n    <label class=\"form-label\" for=\"confirm\">Confirm password</label>\n    <input class=\"form-control\" type=\"password\" id=\"confirm\" name=\"confirm\" required>\n  </div>\n  <button class=\"btn btn-gs w-100\" type=\"submit\">Register</button>\n</form>\n<p class=\"text-center mt-3 mb-0 small text-muted\">\n  Already registered? <a href=\"{{ url_for('auth.login') }}\">Log in</a>\n</p>\n{% endblock %}\n",
+      "afterContentLength": 1357,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\auth\\register.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_6cc8e13e7c554b968391f614",
+  "toolName": "Write",
+  "version": 1
+}

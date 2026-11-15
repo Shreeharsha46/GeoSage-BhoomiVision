@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:04:29.229Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Audit Trail{% endblock %}\n{% block page_title %}Verification Audit - Analysis #{{ analysis.id }}{% endblock %}\n{% block content %}\n<div class=\"card bg-gs-card border-gs\">\n    <div class=\"card-header border-gs\">Full Audit Trail</div>\n    <div class=\"card-body p-0\">\n        <table class=\"table table-dark mb-0\">\n            <thead><tr><th>Date</th><th>Reviewer</th><th>Previous</th><th>New Status</th><th>Comments</th></tr></thead>\n            <tbody>\n                {% for r in records %}\n                <tr>\n                    <td>{{ r.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</td>\n                    <td>{{ r.reviewer.name }}</td>\n                    <td>{{ status_labels.get(r.previous_status) or '—' }}</td>\n                    <td><span class=\"badge bg-info\">{{ status_labels.get(r.review_status) }}</span></td>\n                    <td>{{ r.comments or '—' }}</td>\n                </tr>\n                {% endfor %}\n            </tbody>\n        </table>\n    </div>\n</div>\n{% endblock %}",
+      "afterContentLength": 1039,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\reviews\\audit.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_6641555356811616464",
+  "toolName": "Write",
+  "version": 1
+}

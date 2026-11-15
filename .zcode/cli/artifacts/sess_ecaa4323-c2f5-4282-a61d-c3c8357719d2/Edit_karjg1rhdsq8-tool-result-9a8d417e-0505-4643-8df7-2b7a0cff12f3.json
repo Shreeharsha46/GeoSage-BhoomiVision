@@ -1,0 +1,34 @@
+{
+  "createdAt": "2026-11-10T12:16:01.644Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nGeoSage - AI-Powered Rural Land Intelligence & Boundary Verification System.\nPlatform branding: BHOOMI VISION.\n\nApplication entry point.\n\n`create_app()` follows the application-factory pattern so tests can build\nisolated app instances with their own in-memory database (see tests/).\n\nRun the development server from the project folder:\n\n    python app.py            ->  http://127.0.0.1:5000\n\"\"\"\nimport os\nfrom datetime import datetime\nfrom pathlib import Path\n\nimport click\nfrom flask import Flask\nfrom flask_login import LoginManager\nfrom flask_wtf import CSRFProtect\n\nfrom config import config_by_name\nfrom database.db import db\nfrom database.migrations import run_migrations\n\ncsrf = CSRFProtect()\n\n# Directory config keys that must exist before anything is uploaded/processed\nFOLDER_KEYS = (\n    \"UPLOAD_FOLDER\", \"OUTPUT_FOLDER\",\n    \"OLD_IMAGE_FOLDER\", \"RECENT_IMAGE_FOLDER\", \"BOUNDARY_FOLDER\",\n    \"HEATMAP_FOLDER\", \"MASK_FOLDER\", \"REPORT_FOLDER\",\n)\n\nlogin_manager = LoginManager()\nlogin_manager.login_view = \"auth.login\"\nlogin_manager.login_message = \"Please log in to access GeoSage.\"\nlogin_manager.login_message_category = \"warning\"\n\n\ndef ensure_folders(app):\n    \"\"\"Create all upload/output directories on first run (idempotent).\"\"\"\n    for key in FOLDER_KEYS:\n        Path(app.config[key]).mkdir(parents=True, exist_ok=True)\n\n\ndef seed_demo_users(app):\n    \"\"\"Create demo accounts on first run so the app is demonstrable at once.\n\n    Public registration always creates 'analyst' accounts; the seeded\n    admin demonstrates the administrator role for the viva demo.\n    Skipped in testing mode (tests create their own users).\n    \"\"\"\n    if not app.config.get(\"SEED_DEMO_USERS\", True):\n        return\n    from database.models import User\n    if db.session.query(User).count() > 0:\n        return\n    admin = User(name=\"Administrator\", email=\"admin@geosage.test\", role=\"admin\")\n    admin.set_password(\"Admin@1234\")\n    analyst = User(name=\"Demo Analyst\", email=\"analyst@geosage.test\", role=\"analyst\")\n    analyst.set_password(\"Analyst@1234\")\n    db.session.add_all([admin, analyst])\n    db.session.commit()\n    print(\"Seeded demo accounts: admin@geosage.test / Admin@1234 | \"\n          \"analyst@geosage.test / Analyst@1234\")\n\n\ndef register_blueprints(app):\n    \"\"\"Register every feature blueprint (extended stage by stage).\"\"\"\n    from routes.auth import auth_bp\n    from routes.main import main_bp\n    from routes.parcels import media_bp, parcels_bp\n    from routes.settings import settings_bp\n    from routes.admin import admin_bp\n    from routes.analysis import analysis_bp\n    from routes.boundaries import boundaries_bp\n    from routes.landuse import landuse_bp\n    from routes.history import history_bp\n    from routes.reviews import reviews_bp\n    from routes.reports import reports_bp\n    from routes.assistant import assistant_bp\n\n    for blueprint in (main_bp, auth_bp, parcels_bp, media_bp, settings_bp, \n                      admin_bp, analysis_bp, boundaries_bp, landuse_bp, \n                      history_bp, reviews_bp, reports_bp, assistant_bp):\n        app.register_blueprint(blueprint)\n\n\ndef create_app(config_name=None):\n    \"\"\"Build and configure the Flask application.\"\"\"\n    app = Flask(__name__)\n    config_name = config_name or os.environ.get(\"FLASK_CONFIG\", \"development\")\n    app.config.from_object(config_by_name[config_name])\n\n    ensure_folders(app)\n\n    # --- Extensions ---------------------------------------------------------\n    db.init_app(app)\n    csrf.init_app(app)\n    login_manager.init_app(app)\n\n    @login_manager.user_loader\n    def load_user(user_id):\n        from database.models import User\n        return db.session.get(User, int(user_id))\n\n    # --- Blueprints ------------------------------------------------------------\n    register_blueprints(app)\n\n    # --- Template globals --------------------------------------------------------\n    @app.context_processor\n    def inject_globals():\n        return {\"current_year\": datetime.now().year}\n\n    # --- Database ------------------------------------------------------------\n    with app.app_context():\n        import database.models  # noqa: F401  (model classes must be imported)\n\n        db.create_all()      # creates missing tables\n        run_migrations(app)  # adds new columns to existing tables (additive only)\n        seed_demo_users(app)\n\n    # --- CLI helper ------------------------------------------------------------\n    @app.cli.command(\"init-db\")\n    def init_db_command():\n        \"\"\"Create all database tables (flask --app app init-db).\"\"\"\n        db.create_all()\n        run_migrations(app)\n        click.echo(\"Database initialized.\")\n\n    return app\n\n\nif __name__ == \"__main__\":\n    application = create_app()\n    application.run(\n        host=\"127.0.0.1\",\n        port=5000,\n        debug=application.config[\"DEBUG\"],\n        # Set FLASK_RELOADER=0 to disable the auto-reload watcher\n        use_reloader=os.environ.get(\"FLASK_RELOADER\", \"1\") == \"1\",\n    )\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\app.py",
+      "structuredPatch": [
+        {
+          "oldStart": 82,
+          "oldLines": 8,
+          "newStart": 82,
+          "newLines": 8,
+          "lines": [
+            "     from routes.reports import reports_bp",
+            "     from routes.assistant import assistant_bp",
+            " ",
+            "-    for blueprint in (main_bp, auth_bp, parcels_bp, media_bp, settings_bp, ",
+            "-                      admin_bp, analysis_bp, boundaries_bp, landuse_bp, ",
+            "+    for blueprint in (main_bp, auth_bp, parcels_bp, media_bp, settings_bp,",
+            "+                      admin_bp, analysis_bp, boundaries_bp, landuse_bp,",
+            "                       history_bp, reviews_bp, reports_bp, assistant_bp):",
+            "         app.register_blueprint(blueprint)",
+            " "
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "Edit_karjg1rhdsq8",
+  "toolName": "Edit",
+  "version": 1
+}

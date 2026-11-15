@@ -14,8 +14,9 @@
     <div class="card bg-gs-card border-gs mb-4">
       <div class="card-header border-gs">Visual Results</div>
       <div class="card-body">
+        {% set artifacts = analysis.artifacts_json %}
         {% for key in artifact_keys %}
-          {% if analysis.artifacts and (analysis.artifacts|from_json).get(key) %}
+          {% if artifacts and artifacts.get(key) %}
           <div class="mb-3">
              <h6>{{ key|title }}</h6>
              <img src="{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}" class="img-fluid border-gs">
@@ -35,6 +36,9 @@
                 <strong>Region {{ loop.index }}</strong> - {{ region.explanation }}
             </div>
             {% endfor %}
+            {% if not regions %}
+            <p class="text-muted">No regions were detected in this analysis.</p>
+            {% endif %}
         </div>
     </div>
   </div>

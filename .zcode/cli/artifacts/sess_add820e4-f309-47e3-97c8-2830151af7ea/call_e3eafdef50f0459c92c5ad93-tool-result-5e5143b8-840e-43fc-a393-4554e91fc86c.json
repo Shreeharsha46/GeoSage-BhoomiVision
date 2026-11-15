@@ -1,0 +1,55 @@
+{
+  "createdAt": "2026-11-08T15:36:55.386Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nShared pytest fixtures for GeoSage tests.\n\nEvery test gets a fresh application with an isolated in-memory SQLite\ndatabase, so tests never touch the real development database on disk.\n\"\"\"\nimport pytest\n\nfrom app import create_app\nfrom database.db import db\n\n\n@pytest.fixture()\ndef app():\n    \"\"\"Fresh isolated app with an empty in-memory database per test.\"\"\"\n    application = create_app(config_name=\"testing\")\n    with application.app_context():\n        db.create_all()\n        yield application\n        db.session.remove()\n        db.drop_all()\n\n\n@pytest.fixture()\ndef client(app):\n    \"\"\"Flask test client bound to the isolated app.\"\"\"\n    return app.test_client()\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\conftest.py",
+      "structuredPatch": [
+        {
+          "oldStart": 8,
+          "oldLines": 14,
+          "newStart": 8,
+          "newLines": 31,
+          "lines": [
+            " ",
+            " from app import create_app",
+            " from database.db import db",
+            "+from database.models import User",
+            " ",
+            "+# Standard test accounts (mirroring the seeded demo accounts used in dev mode)",
+            "+ANALYST_EMAIL = \"analyst@geosage.test\"",
+            "+ANALYST_PASSWORD = \"Analyst@1234\"",
+            "+ADMIN_EMAIL = \"admin@geosage.test\"",
+            "+ADMIN_PASSWORD = \"Admin@1234\"",
+            " ",
+            "+",
+            "+def make_test_users():",
+            "+    analyst = User(name=\"Test Analyst\", email=ANALYST_EMAIL, role=\"analyst\")",
+            "+    analyst.set_password(ANALYST_PASSWORD)",
+            "+    admin = User(name=\"Test Admin\", email=ADMIN_EMAIL, role=\"admin\")",
+            "+    admin.set_password(ADMIN_PASSWORD)",
+            "+    db.session.add_all([analyst, admin])",
+            "+    db.session.commit()",
+            "+",
+            "+",
+            " @pytest.fixture()",
+            " def app():",
+            "     \"\"\"Fresh isolated app with an empty in-memory database per test.\"\"\"",
+            "     application = create_app(config_name=\"testing\")",
+            "     with application.app_context():",
+            "         db.create_all()",
+            "+        make_test_users()",
+            "         yield application",
+            "         db.session.remove()",
+            "         db.drop_all()"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_e3eafdef50f0459c92c5ad93",
+  "toolName": "Edit",
+  "version": 1
+}

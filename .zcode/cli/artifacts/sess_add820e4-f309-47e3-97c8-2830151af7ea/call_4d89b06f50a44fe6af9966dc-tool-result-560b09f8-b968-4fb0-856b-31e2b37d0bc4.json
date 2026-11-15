@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-08T15:31:46.195Z",
+  "files": [
+    {
+      "beforeContent": "/* Dashboard: charts (Chart.js) + GIS overview map (Leaflet). */\n\"use strict\";\n\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  /* ---- change trend line chart ---------------------------------------- */\n  const trendCanvas = document.getElementById(\"trendChart\");\n  if (trendCanvas && window.trendData && trendCanvas.dataset.enabled !== undefined) { /* noop */ }\n  if (trendCanvas && typeof window.TREND !== \"undefined\") { /* placeholder */ }\n\n  if (trendCanvas) {\n    fetch(\"/api/dashboard/charts\")\n      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(\"chart data unavailable\"))))\n      .then((data) => {\n        if (!data.trend.length) return;\n        new Chart(trendCanvas, {\n          type: \"line\",\n          data: {\n            labels: data.trend.map((t) => t.date),\n            datasets: [{\n              label: \"Change %\",\n              data: data.trend.map((t) => t.change),\n              borderColor: \"#2ecc71\",\n              backgroundColor: \"rgba(46,204,113,.15)\",\n              fill: true, tension: .3, pointRadius: 4,\n              pointBackgroundColor: \"#00d1c1\",\n            }],\n          },\n          options: {\n            plugins: { legend: { labels: { color: \"#8ba0b9\" } } },\n            scales: {\n              x: { ticks: { color: \"#8ba0b9\", font: { size: 10 } }, grid: { color: \"#1f3350\" } },\n              y: { ticks: { color: \"#8ba0b9\", callback: (v) => v + \"%\" }, grid: { color: \"#1f3350\" }, beginAtZero: true },\n            },\n          },\n        });\n      })\n      .catch(() => {});\n  }\n\n  /* ---- priority doughnut ------------------------------------------------ */\n  const priorityCanvas = document.getElementById(\"priorityChart\");\n  if (priorityCanvas) {\n    fetch(\"/api/dashboard/charts\")\n      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(\"chart data unavailable\"))))\n      .then((data) => {\n        if (!data.priorities.total) return;\n        new Chart(priorityCanvas, {\n          type: \"doughnut\",\n          data: {\n            labels: [\"Low\", \"Medium\", \"High\"],\n            datasets: [{\n              data: [data.priorities.low, data.priorities.medium, data.priorities.high],\n              backgroundColor: [\"#2ecc71\", \"#f1c40f\", \"#e74c3c\"],\n              borderColor: \"#101d31\", borderWidth: 3,\n            }],\n          },\n          options: { plugins: { legend: { labels: { color: \"#8ba0b9\" } } }, cutout: \"62%\" },\n        });\n      })\n      .catch(() => {});\n  }\n\n  /* ---- GIS overview map --------------------------------------------------- */\n  const mapEl = document.getElementById(\"map-dashboard\");\n  if (mapEl && window.L) {\n    const map = L.map(mapEl).setView([15.3, 75.1], 6);\n    L.tileLayer(\"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", {\n      maxZoom: 19, attribution: \"&copy; OpenStreetMap contributors\",\n    }).addTo(map);\n\n    fetch(\"/api/map/parcels\")\n      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(\"map data unavailable\"))))\n      .then((data) => {\n        const unlocated = document.getElementById(\"unlocated-list\");\n        unlocated.innerHTML = \"\";\n        if (!data.features.length) {\n          map.remove();\n          mapEl.innerHTML =\n            '<div class=\"empty-state\" style=\"padding-top:170px;\"><i class=\"bi bi-map\"></i>' +\n            \"No georeferenced parcels to display yet.</div>\";\n        }\n        data.features.forEach((f) => {\n          const p = f.properties;\n          const color = p.latest_priority === \"high\" ? \"#e74c3c\"\n            : p.latest_priority === \"medium\" ? \"#f1c40f\" : \"#2ecc71\";\n          L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], {\n            radius: 9, color, fillColor: color, fillOpacity: .55, weight: 2,\n          }).addTo(map).bindPopup(\n            `<strong>${p.name}</strong><br>${p.location || \"No location text\"}<br>` +\n            `Analyses: ${p.analysis_count}<br>` +\n            (p.latest_change !== null ? `Latest change: ${p.latest_change}%` : \"No analysis yet\") +\n            `<br><a href=\"/parcels/${p.id}\">Open parcel →</a>`);\n        });\n        if (data.features.length) {\n          map.fitBounds(L.latLngBounds(data.features.map(\n            (f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]])), { padding: [30, 30] });\n        }\n        if (!data.not_georeferenced.length) {\n          unlocated.innerHTML = '<li class=\"text-muted\">All parcels are georeferenced.</li>';\n        } else {\n          data.not_georeferenced.forEach((p) => {\n            const li = document.createElement(\"li\");\n            li.className = \"py-1\";\n            li.innerHTML = `<i class=\"bi bi-geo-slash text-muted me-1\"></i>${p.name} — <em>not georeferenced</em>`;\n            unlocated.appendChild(li);\n          });\n        }\n      })\n      .catch(() => {});\n  }\n});\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\static\\js\\dashboard.js",
+      "structuredPatch": [
+        {
+          "oldStart": 4,
+          "oldLines": 8,
+          "newStart": 4,
+          "newLines": 6,
+          "lines": [
+            " document.addEventListener(\"DOMContentLoaded\", () => {",
+            "   /* ---- change trend line chart ---------------------------------------- */",
+            "   const trendCanvas = document.getElementById(\"trendChart\");",
+            "-  if (trendCanvas && window.trendData && trendCanvas.dataset.enabled !== undefined) { /* noop */ }",
+            "-  if (trendCanvas && typeof window.TREND !== \"undefined\") { /* placeholder */ }",
+            " ",
+            "   if (trendCanvas) {",
+            "     fetch(\"/api/dashboard/charts\")"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_4d89b06f50a44fe6af9966dc",
+  "toolName": "Edit",
+  "version": 1
+}

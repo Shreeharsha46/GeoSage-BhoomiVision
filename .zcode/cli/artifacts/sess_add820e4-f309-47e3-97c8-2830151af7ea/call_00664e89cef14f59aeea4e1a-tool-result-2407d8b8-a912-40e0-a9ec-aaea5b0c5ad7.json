@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:33:12.715Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Manage Users{% endblock %}\n{% block page_title %}Manage Users{% endblock %}\n{% block content %}\n<div class=\"card-gs\">\n  <div class=\"card-header-gs\"><h5><i class=\"bi bi-people\"></i>Authorized users</h5>\n    <span class=\"small text-muted\">administrator view — system-wide</span></div>\n  <div class=\"table-responsive\">\n    <table class=\"table table-hover mb-0\">\n      <thead><tr><th>User</th><th>Role</th><th>Parcels</th><th>Analyses</th><th>Status</th><th>Actions</th></tr></thead>\n      <tbody>\n      {% for person in people %}\n        <tr>\n          <td>\n            <div>{{ person.name }}</div>\n            <div class=\"small text-muted\">{{ person.email }}</div>\n          </td>\n          <td><span class=\"badge-{{ 'verified' if person.role == 'admin' else 'neutral' }}\">{{ person.role }}</span></td>\n          <td>{{ person.parcel_count }}</td>\n          <td>{{ person.analysis_count }}</td>\n          <td>\n            {% if person.is_active %}<span class=\"badge-verified\">active</span>\n            {% else %}<span class=\"badge-rejected\">deactivated</span>{% endif %}\n          </td>\n          <td class=\"text-end\">\n            {% if person.id != current_user.id %}\n            <form class=\"d-inline\" method=\"post\" action=\"/admin/users/{{ person.id }}/role\">\n              <input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n              <input type=\"hidden\" name=\"role\" value=\"{{ 'analyst' if person.role == 'admin' else 'admin' }}\">\n              <button class=\"btn btn-sm btn-outline-gs\">Make {{ 'analyst' if person.role == 'admin' else 'admin' }}</button>\n            </form>\n            <form class=\"d-inline\" method=\"post\" action=\"/admin/users/{{ person.id }}/toggle\"\n                  data-confirm=\"{{ 'Reactivate' if not person.is_active else 'Deactivate' }} {{ person.email }}?\">\n              <input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n              <button class=\"btn btn-sm btn-outline-gs\">{{ 'Activate' if not person.is_active else 'Deactivate' }}</button>\n            </form>\n            {% else %}\n            <span class=\"small text-muted\">you</span>\n            {% endif %}\n          </td>\n        </tr>\n      {% endfor %}\n      </tbody>\n    </table>\n  </div>\n</div>\n{% endblock %}\n",
+      "afterContentLength": 2283,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\admin\\users.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_00664e89cef14f59aeea4e1a",
+  "toolName": "Write",
+  "version": 1
+}

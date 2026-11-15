@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-10T11:40:12.187Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nAdditive schema migrations for existing SQLite databases.\n\n`db.create_all()` creates missing TABLES but never alters existing ones.\nThis module applies additive `ALTER TABLE ... ADD COLUMN` statements so an\nexisting Stage-1 database is upgraded in place without any data loss.\nEach statement runs only when its column is still missing; nothing is\never dropped or recreated.\n\"\"\"\nfrom sqlalchemy import inspect, text\n\nfrom database.db import db\n\n# (table, column, full ALTER statement)\nMIGRATIONS = [\n    (\"users\", \"is_active\",\n     \"ALTER TABLE users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT 1\"),\n    (\"analysis_results\", \"processing_metadata\",\n     \"ALTER TABLE analysis_results ADD COLUMN processing_metadata TEXT\"),\n    (\"analysis_results\", \"artifacts\",\n     \"ALTER TABLE analysis_results ADD COLUMN artifacts TEXT\"),\n    (\"analysis_results\", \"review_priority\",\n     \"ALTER TABLE analysis_results ADD COLUMN review_priority VARCHAR(10)\"),\n    (\"analysis_results\", \"boundary_summary\",\n     \"ALTER TABLE analysis_results ADD COLUMN boundary_summary TEXT\"),\n    (\"detected_regions\", \"bbox\",\n     \"ALTER TABLE detected_regions ADD COLUMN bbox TEXT\"),\n    (\"detected_regions\", \"centroid\",\n     \"ALTER TABLE detected_regions ADD COLUMN centroid TEXT\"),\n    (\"detected_regions\", \"mean_intensity\",\n     \"ALTER TABLE detected_regions ADD COLUMN mean_intensity FLOAT\"),\n    (\"detected_regions\", \"detection_method\",\n     \"ALTER TABLE detected_regions ADD COLUMN detection_method VARCHAR(50)\"),\n    (\"review_records\", \"previous_status\",\n     \"ALTER TABLE review_records ADD COLUMN previous_status VARCHAR(40)\"),\n    (\"boundary_records\", \"source\",\n     \"ALTER TABLE boundary_records ADD COLUMN source VARCHAR(20) DEFAULT 'upload'\"),\n    (\"boundary_records\", \"space\",\n     \"ALTER TABLE boundary_records ADD COLUMN space VARCHAR(20) DEFAULT 'geographic'\"),\n    (\"boundary_records\", \"geometry_json\",\n     \"ALTER TABLE boundary_records ADD COLUMN geometry_json TEXT\"),\n    (\"boundary_records\", \"label\",\n     \"ALTER TABLE boundary_records ADD COLUMN label VARCHAR(120)\"),\n    (\"boundary_records\", \"comparison_json\",\n     \"ALTER TABLE boundary_records ADD COLUMN comparison_json TEXT\"),\n    (\"land_parcels\", \"current_crs\",\n     \"ALTER TABLE land_parcels ADD COLUMN current_crs VARCHAR(50)\"),\n]\n\n\ndef run_migrations(app):\n    \"\"\"Apply pending additive migrations; safe to run on every startup.\"\"\"\n    with app.app_context():\n        inspector = inspect(db.engine)\n        existing_tables = inspector.get_table_names()\n        applied = 0\n        for table, column, ddl in MIGRATIONS:\n            if table not in existing_tables:\n                continue  # fresh table: create_all() builds it with all columns\n            columns = {c[\"name\"] for c in inspector.get_columns(table)}\n            if column not in columns:\n                db.session.execute(text(ddl))\n                db.session.commit()\n                app.logger.info(\"Migration applied: %s\", ddl)\n                applied += 1\n        if applied:\n            print(f\"Database upgraded: {applied} migration(s) applied.\")\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\database\\migrations.py",
+      "structuredPatch": [
+        {
+          "oldStart": 43,
+          "oldLines": 8,
+          "newStart": 43,
+          "newLines": 6,
+          "lines": [
+            "      \"ALTER TABLE boundary_records ADD COLUMN label VARCHAR(120)\"),",
+            "     (\"boundary_records\", \"comparison_json\",",
+            "      \"ALTER TABLE boundary_records ADD COLUMN comparison_json TEXT\"),",
+            "-    (\"land_parcels\", \"current_crs\",",
+            "-     \"ALTER TABLE land_parcels ADD COLUMN current_crs VARCHAR(50)\"),",
+            " ]",
+            " ",
+            " "
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_e9c951374cba4bec93b55d91",
+  "toolName": "Edit",
+  "version": 1
+}

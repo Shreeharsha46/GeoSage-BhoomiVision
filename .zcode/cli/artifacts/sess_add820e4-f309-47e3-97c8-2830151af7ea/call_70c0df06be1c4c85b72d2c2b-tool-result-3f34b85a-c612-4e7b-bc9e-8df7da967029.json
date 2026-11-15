@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-08T15:31:31.546Z",
+  "files": [
+    {
+      "beforeContent": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"csrf-token\" content=\"{{ csrf_token() }}\">\n<title>{% block title %}{{ self.title() }}{% endblock %} · GeoSage</title>\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}\">\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}\">\n<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='css/style.css') }}\">\n</head>\n<body>\n<div class=\"auth-wrap\">\n  <div class=\"auth-card\">\n    <div class=\"text-center mb-4\">\n      <div style=\"font-size:1.7rem;font-weight:700;\">Geo<span style=\"color:var(--green)\">Sage</span></div>\n      <div style=\"font-size:.68rem;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;\">BHOOMI VISION</div>\n    </div>\n    {% with messages = get_flashed_messages(with_categories=true) %}\n      {% for category, message in messages %}\n        <div class=\"alert alert-{{ 'danger' if category == 'danger' else ('warning' if category == 'warning' else 'info') }} py-2 small\">\n          {{ message }}\n        </div>\n      {% endfor %}\n    {% endwith %}\n    {% block auth_content %}{% endblock %}\n  </div>\n</div>\n</body>\n</html>\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\auth\\base_auth.html",
+      "structuredPatch": [
+        {
+          "oldStart": 4,
+          "oldLines": 7,
+          "newStart": 4,
+          "newLines": 7,
+          "lines": [
+            " <meta charset=\"UTF-8\">",
+            " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+            " <meta name=\"csrf-token\" content=\"{{ csrf_token() }}\">",
+            "-<title>{% block title %}{{ self.title() }}{% endblock %} · GeoSage</title>",
+            "+<title>{% block title %}GeoSage{% endblock %} · GeoSage</title>",
+            " <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}\">",
+            " <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}\">",
+            " <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='css/style.css') }}\">"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_70c0df06be1c4c85b72d2c2b",
+  "toolName": "Edit",
+  "version": 1
+}

@@ -1,0 +1,128 @@
+{
+  "feature_names": [
+    "band_0",
+    "band_1",
+    "band_2",
+    "band_3",
+    "band_4",
+    "band_5",
+    "band_6",
+    "band_7",
+    "band_8",
+    "band_9",
+    "band_10",
+    "band_11",
+    "band_12",
+    "band_13",
+    "band_14",
+    "band_15",
+    "band_16",
+    "band_17",
+    "band_18",
+    "band_19",
+    "band_20",
+    "band_21",
+    "band_22",
+    "band_23",
+    "band_24",
+    "band_25",
+    "band_26",
+    "band_27",
+    "band_28",
+    "band_29",
+    "band_30",
+    "band_31",
+    "band_32",
+    "band_33",
+    "band_34",
+    "band_35"
+  ],
+  "class_names": [
+    "red soil",
+    "cotton crop",
+    "grey soil",
+    "damp grey soil",
+    "soil with vegetation stubble",
+    "very damp grey soil"
+  ],
+  "num_classes": 6,
+  "dataset": "UCI Statlog Landsat Satellite (sat.trn/sat.tst)",
+  "train_samples": 4435,
+  "test_samples": 2000,
+  "test_accuracy": 0.91,
+  "per_class_precision": [
+    0.9869848156182213,
+    0.9647577092511013,
+    0.8983050847457628,
+    0.7149532710280374,
+    0.9240506329113924,
+    0.8995535714285714
+  ],
+  "per_class_recall": [
+    0.9869848156182213,
+    0.9776785714285714,
+    0.9345088161209067,
+    0.7251184834123223,
+    0.9240506329113924,
+    0.8574468085106383
+  ],
+  "per_class_f1": [
+    0.9869848156182213,
+    0.9711751662971175,
+    0.9160493827160494,
+    0.72,
+    0.9240506329113924,
+    0.8779956427015251
+  ],
+  "confusion_matrix": [
+    [
+      455,
+      2,
+      3,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      219,
+      1,
+      0,
+      2,
+      2
+    ],
+    [
+      3,
+      1,
+      371,
+      17,
+      1,
+      4
+    ],
+    [
+      0,
+      2,
+      26,
+      153,
+      2,
+      28
+    ],
+    [
+      3,
+      3,
+      0,
+      1,
+      219,
+      11
+    ],
+    [
+      0,
+      0,
+      12,
+      43,
+      12,
+      403
+    ]
+  ],
+  "note": "Trained on UCI Statlog Landsat Satellite dataset (sat.trn). Evaluated on official test set (sat.tst). 6 classes, 36 features. This is a demonstration model; not for operational land-use decisions."
+}

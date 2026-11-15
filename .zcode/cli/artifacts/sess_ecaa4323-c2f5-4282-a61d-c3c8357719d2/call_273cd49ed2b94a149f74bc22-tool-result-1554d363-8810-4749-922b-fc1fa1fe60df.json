@@ -1,0 +1,46 @@
+{
+  "createdAt": "2026-11-10T11:29:03.371Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nShared pytest fixtures for GeoSage tests.\n\nEvery test gets a fresh application with an isolated in-memory SQLite\ndatabase, so tests never touch the real development database on disk.\n\"\"\"\nimport pytest\n\nfrom app import create_app\nfrom database.db import db\nfrom database.models import User\n\n# Standard test accounts (mirroring the seeded demo accounts used in dev mode)\nANALYST_EMAIL = \"analyst@geosage.test\"\nANALYST_PASSWORD = \"Analyst@1234\"\nADMIN_EMAIL = \"admin@geosage.test\"\nADMIN_PASSWORD = \"Admin@1234\"\n\n\ndef make_test_users():\n    analyst = User(name=\"Test Analyst\", email=ANALYST_EMAIL, role=\"analyst\")\n    analyst.set_password(ANALYST_PASSWORD)\n    admin = User(name=\"Test Admin\", email=ADMIN_EMAIL, role=\"admin\")\n    admin.set_password(ADMIN_PASSWORD)\n    db.session.add_all([analyst, admin])\n    db.session.commit()\n\n\n@pytest.fixture()\ndef app():\n    \"\"\"Fresh isolated app with an empty in-memory database per test.\"\"\"\n    application = create_app(config_name=\"testing\")\n    with application.app_context():\n        db.create_all()\n        make_test_users()\n        yield application\n        db.session.remove()\n        db.drop_all()\n\n\n@pytest.fixture()\ndef client(app):\n    \"\"\"Flask test client bound to the isolated app.\"\"\"\n    return app.test_client()\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\conftest.py",
+      "structuredPatch": [
+        {
+          "oldStart": 28,
+          "oldLines": 12,
+          "newStart": 28,
+          "newLines": 20,
+          "lines": [
+            " ",
+            " @pytest.fixture()",
+            " def app():",
+            "-    \"\"\"Fresh isolated app with an empty in-memory database per test.\"\"\"",
+            "+    \"\"\"Fresh isolated app with an empty in-memory database per test.",
+            "+",
+            "+    NOTE: the app context must NOT be held open across client requests.",
+            "+    Flask-Login caches the authenticated user on the app context's `g`,",
+            "+    so a context spanning several requests would leak one client's login",
+            "+    state into later requests (an anonymous client would be treated as",
+            "+    logged in). Setup/teardown each use their own short-lived context.",
+            "+    \"\"\"",
+            "     application = create_app(config_name=\"testing\")",
+            "     with application.app_context():",
+            "         db.create_all()",
+            "         make_test_users()",
+            "-        yield application",
+            "+    yield application",
+            "+    with application.app_context():",
+            "         db.session.remove()",
+            "         db.drop_all()",
+            " "
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_273cd49ed2b94a149f74bc22",
+  "toolName": "Edit",
+  "version": 1
+}

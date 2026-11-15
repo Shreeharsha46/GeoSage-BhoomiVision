@@ -1,0 +1,48 @@
+{
+  "createdAt": "2026-11-08T15:26:10.961Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nSettings blueprint: profile management, password change and a system\ninformation panel (real library versions, useful in the viva demo).\n\"\"\"\nimport sys\n\nimport cv2\nimport flask\nimport numpy\nimport sqlalchemy\nfrom flask import (Blueprint, flash, redirect, render_template, request,\n                   url_for)\nfrom flask_login import current_user, login_required\n\nfrom authlib_shim import *  # placeholder\n\nsettings_bp = Blueprint(\"settings\", __name__, url_prefix=\"/settings\")\n",
+      "afterContentLength": 480,
+      "beforeContent": "\"\"\"\nSettings blueprint: profile management and password change.\n\"\"\"\nfrom flask import (Blueprint, flash, redirect, render_template, request,\n                   url_for)\nfrom flask_login import current_user, login_required\n\nimport cv2\nimport flask\nimport numpy\nimport sqlalchemy\n\nfrom auth_app_shim import *  # noqa  (placeholder - removed below)\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\settings.py",
+      "structuredPatch": [
+        {
+          "oldStart": 1,
+          "oldLines": 13,
+          "newStart": 1,
+          "newLines": 17,
+          "lines": [
+            " \"\"\"",
+            "-Settings blueprint: profile management and password change.",
+            "+Settings blueprint: profile management, password change and a system",
+            "+information panel (real library versions, useful in the viva demo).",
+            " \"\"\"",
+            "-from flask import (Blueprint, flash, redirect, render_template, request,",
+            "-                   url_for)",
+            "-from flask_login import current_user, login_required",
+            "+import sys",
+            " ",
+            " import cv2",
+            " import flask",
+            " import numpy",
+            " import sqlalchemy",
+            "+from flask import (Blueprint, flash, redirect, render_template, request,",
+            "+                   url_for)",
+            "+from flask_login import current_user, login_required",
+            " ",
+            "-from auth_app_shim import *  # noqa  (placeholder - removed below)",
+            "+from authlib_shim import *  # placeholder",
+            "+",
+            "+settings_bp = Blueprint(\"settings\", __name__, url_prefix=\"/settings\")"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_9a062a4cdf9743b7b979c820",
+  "toolName": "Write",
+  "version": 1
+}

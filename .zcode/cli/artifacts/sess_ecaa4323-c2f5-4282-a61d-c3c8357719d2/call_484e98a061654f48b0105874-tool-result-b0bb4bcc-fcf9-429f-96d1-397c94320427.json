@@ -1,0 +1,57 @@
+{
+  "createdAt": "2026-11-10T13:09:07.740Z",
+  "files": [
+    {
+      "afterContent": "{% extends \"base.html\" %}\n{% block title %}Analysis #{{ analysis.id }}{% endblock %}\n{% block page_title %}Analysis Result #{{ analysis.id }}{% endblock %}\n{% block content %}\n<div class=\"row g-4\">\n  <div class=\"col-12\">\n    <div class=\"card bg-gs-card border-gs p-3\">\n        <h4>{{ analysis.parcel.parcel_name }}</h4>\n        <p>{{ analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }} | {{ analysis.review_priority }} priority</p>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n      <div class=\"card-header border-gs\">Visual Results</div>\n      <div class=\"card-body\">\n        {% set artifacts = analysis.artifacts_json %}\n        {% for key in artifact_keys %}\n          {% if artifacts and artifacts.get(key) %}\n          <div class=\"mb-3\">\n             <h6>{{ key|title }}</h6>\n             <img src=\"{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}\" class=\"img-fluid border-gs\">\n          </div>\n          {% endif %}\n        {% endfor %}\n      </div>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n        <div class=\"card-header border-gs\">Flagged Regions</div>\n        <div class=\"card-body\">\n            {% for region in regions %}\n            <div class=\"alert alert-warning border-gs mb-2\">\n                <strong>Region {{ loop.index }}</strong> - {{ region.explanation }}\n            </div>\n            {% endfor %}\n            {% if not regions %}\n            <p class=\"text-muted\">No regions were detected in this analysis.</p>\n            {% endif %}\n        </div>\n    </div>\n  </div>\n</div>\n{% endblock %}",
+      "afterContentLength": 1645,
+      "beforeContent": "{% extends \"base.html\" %}\n{% block title %}Analysis #{{ analysis.id }}{% endblock %}\n{% block page_title %}Analysis Result #{{ analysis.id }}{% endblock %}\n{% block content %}\n<div class=\"row g-4\">\n  <div class=\"col-12\">\n    <div class=\"card bg-gs-card border-gs p-3\">\n        <h4>{{ analysis.parcel.parcel_name }}</h4>\n        <p>{{ analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }} | {{ analysis.review_priority }} priority</p>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n      <div class=\"card-header border-gs\">Visual Results</div>\n      <div class=\"card-body\">\n        {% for key in artifact_keys %}\n          {% if analysis.artifacts and (analysis.artifacts|from_json).get(key) %}\n          <div class=\"mb-3\">\n             <h6>{{ key|title }}</h6>\n             <img src=\"{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}\" class=\"img-fluid border-gs\">\n          </div>\n          {% endif %}\n        {% endfor %}\n      </div>\n    </div>\n  </div>\n\n  <div class=\"col-lg-6\">\n    <div class=\"card bg-gs-card border-gs mb-4\">\n        <div class=\"card-header border-gs\">Flagged Regions</div>\n        <div class=\"card-body\">\n            {% for region in regions %}\n            <div class=\"alert alert-warning border-gs mb-2\">\n                <strong>Region {{ loop.index }}</strong> - {{ region.explanation }}\n            </div>\n            {% endfor %}\n        </div>\n    </div>\n  </div>\n</div>\n{% endblock %}\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\analysis\\detail.html",
+      "structuredPatch": [
+        {
+          "oldStart": 14,
+          "oldLines": 8,
+          "newStart": 14,
+          "newLines": 9,
+          "lines": [
+            "     <div class=\"card bg-gs-card border-gs mb-4\">",
+            "       <div class=\"card-header border-gs\">Visual Results</div>",
+            "       <div class=\"card-body\">",
+            "+        {% set artifacts = analysis.artifacts_json %}",
+            "         {% for key in artifact_keys %}",
+            "-          {% if analysis.artifacts and (analysis.artifacts|from_json).get(key) %}",
+            "+          {% if artifacts and artifacts.get(key) %}",
+            "           <div class=\"mb-3\">",
+            "              <h6>{{ key|title }}</h6>",
+            "              <img src=\"{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}\" class=\"img-fluid border-gs\">"
+          ]
+        },
+        {
+          "oldStart": 35,
+          "oldLines": 8,
+          "newStart": 36,
+          "newLines": 11,
+          "lines": [
+            "                 <strong>Region {{ loop.index }}</strong> - {{ region.explanation }}",
+            "             </div>",
+            "             {% endfor %}",
+            "+            {% if not regions %}",
+            "+            <p class=\"text-muted\">No regions were detected in this analysis.</p>",
+            "+            {% endif %}",
+            "         </div>",
+            "     </div>",
+            "   </div>",
+            " </div>",
+            "-{% endblock %}",
+            "+{% endblock %}",
+            "\\ No newline at end of file"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_484e98a061654f48b0105874",
+  "toolName": "Write",
+  "version": 1
+}

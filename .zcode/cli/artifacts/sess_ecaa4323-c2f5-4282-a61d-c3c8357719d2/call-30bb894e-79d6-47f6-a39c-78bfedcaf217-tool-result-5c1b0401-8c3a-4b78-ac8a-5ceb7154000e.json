@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:44:04.316Z",
+  "files": [
+    {
+      "afterContent": "# Byte-compiled / optimized / DLL files\n__pycache__/\n*.py[cod]\n*$py.class\n\n# Virtual environments\nvenv/\nenv/\nENV/\n\n# IDE\n.vscode/\n.idea/\n*.swp\n*.swo\n\n# Git\n.git/\n.gitignore\n\n# Database (local development only)\ndatabase/geosage.db\ndatabase/geosage.db-journal\n\n# Uploads and outputs (local development only)\nuploads/\noutputs/\n\n# Logs\n*.log\n\n# Environment files\n.env\n.env.local\n.env.production\n\n# Testing\n.pytest_cache/\n.coverage\nhtmlcov/\n\n# OS\n.DS_Store\nThumbs.db\n\n# Build artifacts\ndist/\nbuild/\n*.egg-info/\n\n# Documentation\n*.md\n!README.md\n\n# Test files\ntest_acceptance.py\nrun_core_tests.py\nrun_tests.py",
+      "afterContentLength": 602,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\.dockerignore",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call-30bb894e-79d6-47f6-a39c-78bfedcaf217",
+  "toolName": "Write",
+  "version": 1
+}

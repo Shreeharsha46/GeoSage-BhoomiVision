@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:26:04.496Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nSettings blueprint: profile management and password change.\n\"\"\"\nfrom flask import (Blueprint, flash, redirect, render_template, request,\n                   url_for)\nfrom flask_login import current_user, login_required\n\nimport cv2\nimport flask\nimport numpy\nimport sqlalchemy\n\nfrom auth_app_shim import *  # noqa  (placeholder - removed below)\n",
+      "afterContentLength": 346,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\settings.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_0740de2d038343beb83b69df",
+  "toolName": "Write",
+  "version": 1
+}

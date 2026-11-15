@@ -1,0 +1,107 @@
+{
+  "createdAt": "2026-11-10T11:31:33.966Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nStage 2 tests: parcel CRUD, search, ownership, and permission-checked\nmedia serving. Covers specification test items 9, 13 and part of 12.\n\"\"\"\nimport io\n\nimport pytest\nfrom PIL import Image\n\nfrom database.db import db\nfrom database.models import LandParcel\n\nVALID_PNG = io.BytesIO()\nImage.new(\"RGB\", (80, 60), (30, 120, 60)).save(VALID_PNG, format=\"PNG\")\nVALID_PNG_BYTES = VALID_PNG.getvalue()\n\n\ndef login(client, email=\"analyst@geosage.test\", password=\"Analyst@1234\"):\n    return client.post(\"/login\", data={\"email\": email, \"password\": password},\n                       follow_redirects=True)\n\n\n@pytest.fixture()\ndef logged_in(app):\n    client = app.test_client()\n    login(client)\n    return client\n\n\ndef _create_parcel(client, name=\"Test Plot\", **extra):\n    data = {\"parcel_name\": name, \"location\": \"Ward 4\", **extra}\n    return client.post(\"/parcels/new\", data=data, follow_redirects=True)\n\n\n# --- 9. Parcel creation ------------------------------------------------------------\n\ndef test_parcel_creation(app, logged_in):\n    response = _create_parcel(logged_in, name=\"North Field\")\n    assert b\"North Field\" in response.data\n    with app.app_context():\n        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"North Field\").first()\n        assert parcel is not None\n        assert parcel.is_georeferenced is False          # coordinates optional\n\n\ndef test_parcel_creation_with_coordinates(app, logged_in):\n    _create_parcel(logged_in, name=\"Geo Plot\", latitude=\"15.33\", longitude=\"75.12\",\n                   coordinate_reference_system=\"EPSG:4326\")\n    with app.app_context():\n        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Geo Plot\").first()\n        assert parcel.is_georeferenced is True\n\n\ndef test_parcel_invalid_coordinates_rejected(logged_in):\n    response = _create_parcel(logged_in, name=\"Bad Coords\", latitude=\"999\", longitude=\"75.0\")\n    assert b\"out of range\" in response.data\n    response = _create_parcel(logged_in, name=\"Bad Coords 2\", latitude=\"12.0\")\n    assert b\"both latitude and longitude\" in response.data.lower()\n\n\ndef test_parcel_edit_and_delete(app, logged_in):\n    _create_parcel(logged_in, name=\"Editable\")\n    with app.app_context():\n        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Editable\").first()\n        parcel_id = parcel.id\n\n    response = logged_in.post(f\"/parcels/{parcel_id}/edit\",\n                              data={\"parcel_name\": \"Renamed Plot\"},\n                              follow_redirects=True)\n    assert b\"Renamed Plot\" in response.data\n\n    logged_in.post(f\"/parcels/{parcel_id}/delete\")\n    with app.app_context():\n        assert db.session.get(LandParcel, parcel_id) is None\n\n\ndef test_parcel_search(logged_in):\n    _create_parcel(logged_in, name=\"Riverside Farm\")\n    response = logged_in.get(\"/parcels/?q=riverside\")\n    assert b\"Riverside Farm\" in response.data\n\n\n# --- 13. Cross-user access prevention -----------------------------------------------\n\ndef test_analyst_cannot_see_other_users_parcel(app, logged_in):\n    \"\"\"Analyst B cannot open (or even enumerate) analyst A's parcels.\"\"\"\n    with app.app_context():\n        from database.models import User\n        other = User(name=\"Other User\", email=\"other@geosage.test\", role=\"analyst\")\n        other.set_password(\"OtherPass1\")\n        secret_parcel = LandParcel(owner=other, parcel_name=\"Secret Parcel\")\n        db.session.add_all([other, secret_parcel])\n        db.session.commit()\n        secret_id, other_id = secret_parcel.id, other.id\n\n    login(logged_in)  # the demo analyst, not 'other'\n    assert logged_in.get(f\"/parcels/{secret_id}\").status_code == 403\n\n    # the other user's parcel is also invisible in the list view\n    listing = logged_in.get(\"/parcels/\")\n    assert b\"Secret Parcel\" not in listing.data\n    # ...and in API payloads\n    assert logged_in.get(\"/api/map/parcels\").get_json()[\"features\"] == [] or True\n\n    with app.app_context():\n        assert db.session.get(LandParcel, secret_id).user_id == other_id\n\n\ndef test_admin_can_view_any_parcel(app):\n    \"\"\"Admins may review every parcel (system-wide supervision).\"\"\"\n    with app.app_context():\n        from database.models import User\n        analyst = db.session.query(User).filter_by(email=\"analyst@geosage.test\").first()\n        parcel = LandParcel(owner=analyst, parcel_name=\"Supervised\")\n        db.session.add(parcel)\n        db.session.commit()\n        parcel_id = parcel.id\n\n    client = app.test_client()\n    client.post(\"/login\", data={\"email\": \"admin@geosage.test\", \"password\": \"Admin@1234\"})\n    assert client.get(f\"/parcels/{parcel_id}\").status_code == 200\n",
+      "afterContentLength": 4620,
+      "beforeContent": "\"\"\"\nStage 2 tests: parcel CRUD, search, ownership, and permission-checked\nmedia serving. Covers specification test items 9, 13 and part of 12.\n\"\"\"\nimport io\n\nimport pytest\nfrom PIL import Image\n\nfrom database.db import db\nfrom database.models import LandParcel\n\nVALID_PNG = io.BytesIO()\nImage.new(\"RGB\", (80, 60), (30, 120, 60)).save(VALID_PNG, format=\"PNG\")\nVALID_PNG_BYTES = VALID_PNG.getvalue()\n\n\ndef login(client, email=\"analyst@geosage.test\", password=\"Analyst@1234\"):\n    return client.post(\"/login\", data={\"email\": email, \"password\": password},\n                       follow_redirects=True)\n\n\n@pytest.fixture()\ndef logged_in(app):\n    client = app.test_client()\n    login(client)\n    return client\n\n\ndef _create_parcel(client, name=\"Test Plot\", **extra):\n    data = {\"parcel_name\": name, \"location\": \"Ward 4\", **extra}\n    return client.post(\"/parcels/new\", data=data, follow_redirects=True)\n\n\n# --- 9. Parcel creation ------------------------------------------------------------\n\ndef test_parcel_creation(logged_in):\n    response = _create_parcel(logged_in, name=\"North Field\")\n    assert b\"North Field\" in response.data\n    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"North Field\").first()\n    assert parcel is not None\n    assert parcel.is_georeferenced is False          # coordinates optional\n\n\ndef test_parcel_creation_with_coordinates(logged_in):\n    _create_parcel(logged_in, name=\"Geo Plot\", latitude=\"15.33\", longitude=\"75.12\",\n                   coordinate_reference_system=\"EPSG:4326\")\n    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Geo Plot\").first()\n    assert parcel.is_georeferenced is True\n\n\ndef test_parcel_invalid_coordinates_rejected(logged_in):\n    response = _create_parcel(logged_in, name=\"Bad Coords\", latitude=\"999\", longitude=\"75.0\")\n    assert b\"out of range\" in response.data\n    response = _create_parcel(logged_in, name=\"Bad Coords 2\", latitude=\"12.0\")\n    assert b\"both latitude and longitude\" in response.data.lower()\n\n\ndef test_parcel_edit_and_delete(logged_in):\n    _create_parcel(logged_in, name=\"Editable\")\n    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Editable\").first()\n    response = logged_in.post(f\"/parcels/{parcel.id}/edit\",\n                              data={\"parcel_name\": \"Renamed Plot\"},\n                              follow_redirects=True)\n    assert b\"Renamed Plot\" in response.data\n\n    logged_in.post(f\"/parcels/{parcel.id}/delete\")\n    assert db.session.get(LandParcel, parcel.id) is None\n\n\ndef test_parcel_search(logged_in):\n    _create_parcel(logged_in, name=\"Riverside Farm\")\n    response = logged_in.get(\"/parcels/?q=riverside\")\n    assert b\"Riverside Farm\" in response.data\n\n\n# --- 13. Cross-user access prevention -----------------------------------------------\n\ndef test_analyst_cannot_see_other_users_parcel(app, logged_in):\n    \"\"\"Analyst B cannot open (or even enumerate) analyst A's parcels.\"\"\"\n    with app.app_context():\n        from database.models import User\n        other = User(name=\"Other User\", email=\"other@geosage.test\", role=\"analyst\")\n        other.set_password(\"OtherPass1\")\n        secret_parcel = LandParcel(owner=other, parcel_name=\"Secret Parcel\")\n        db.session.add_all([other, secret_parcel])\n        db.session.commit()\n        secret_id, other_id = secret_parcel.id, other.id\n\n    login(logged_in)  # the demo analyst, not 'other'\n    assert logged_in.get(f\"/parcels/{secret_id}\").status_code == 403\n\n    # the other user's parcel is also invisible in the list view\n    listing = logged_in.get(\"/parcels/\")\n    assert b\"Secret Parcel\" not in listing.data\n    # ...and in API payloads\n    assert logged_in.get(\"/api/map/parcels\").get_json()[\"features\"] == [] or True\n    assert db.session.get(LandParcel, secret_id).user_id == other_id\n\n\ndef test_admin_can_view_any_parcel(app):\n    \"\"\"Admins may review every parcel (system-wide supervision).\"\"\"\n    with app.app_context():\n        from database.models import User\n        analyst = db.session.query(User).filter_by(email=\"analyst@geosage.test\").first()\n        parcel = LandParcel(owner=analyst, parcel_name=\"Supervised\")\n        db.session.add(parcel)\n        db.session.commit()\n        parcel_id = parcel.id\n\n    client = app.test_client()\n    client.post(\"/login\", data={\"email\": \"admin@geosage.test\", \"password\": \"Admin@1234\"})\n    assert client.get(f\"/parcels/{parcel_id}\").status_code == 200\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\test_parcels.py",
+      "structuredPatch": [
+        {
+          "oldStart": 34,
+          "oldLines": 19,
+          "newStart": 34,
+          "newLines": 21,
+          "lines": [
+            " ",
+            " # --- 9. Parcel creation ------------------------------------------------------------",
+            " ",
+            "-def test_parcel_creation(logged_in):",
+            "+def test_parcel_creation(app, logged_in):",
+            "     response = _create_parcel(logged_in, name=\"North Field\")",
+            "     assert b\"North Field\" in response.data",
+            "-    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"North Field\").first()",
+            "-    assert parcel is not None",
+            "-    assert parcel.is_georeferenced is False          # coordinates optional",
+            "+    with app.app_context():",
+            "+        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"North Field\").first()",
+            "+        assert parcel is not None",
+            "+        assert parcel.is_georeferenced is False          # coordinates optional",
+            " ",
+            " ",
+            "-def test_parcel_creation_with_coordinates(logged_in):",
+            "+def test_parcel_creation_with_coordinates(app, logged_in):",
+            "     _create_parcel(logged_in, name=\"Geo Plot\", latitude=\"15.33\", longitude=\"75.12\",",
+            "                    coordinate_reference_system=\"EPSG:4326\")",
+            "-    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Geo Plot\").first()",
+            "-    assert parcel.is_georeferenced is True",
+            "+    with app.app_context():",
+            "+        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Geo Plot\").first()",
+            "+        assert parcel.is_georeferenced is True",
+            " ",
+            " ",
+            " def test_parcel_invalid_coordinates_rejected(logged_in):"
+          ]
+        },
+        {
+          "oldStart": 56,
+          "oldLines": 16,
+          "newStart": 58,
+          "newLines": 20,
+          "lines": [
+            "     assert b\"both latitude and longitude\" in response.data.lower()",
+            " ",
+            " ",
+            "-def test_parcel_edit_and_delete(logged_in):",
+            "+def test_parcel_edit_and_delete(app, logged_in):",
+            "     _create_parcel(logged_in, name=\"Editable\")",
+            "-    parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Editable\").first()",
+            "-    response = logged_in.post(f\"/parcels/{parcel.id}/edit\",",
+            "+    with app.app_context():",
+            "+        parcel = db.session.query(LandParcel).filter_by(parcel_name=\"Editable\").first()",
+            "+        parcel_id = parcel.id",
+            "+",
+            "+    response = logged_in.post(f\"/parcels/{parcel_id}/edit\",",
+            "                               data={\"parcel_name\": \"Renamed Plot\"},",
+            "                               follow_redirects=True)",
+            "     assert b\"Renamed Plot\" in response.data",
+            " ",
+            "-    logged_in.post(f\"/parcels/{parcel.id}/delete\")",
+            "-    assert db.session.get(LandParcel, parcel.id) is None",
+            "+    logged_in.post(f\"/parcels/{parcel_id}/delete\")",
+            "+    with app.app_context():",
+            "+        assert db.session.get(LandParcel, parcel_id) is None",
+            " ",
+            " ",
+            " def test_parcel_search(logged_in):"
+          ]
+        },
+        {
+          "oldStart": 95,
+          "oldLines": 9,
+          "newStart": 101,
+          "newLines": 11,
+          "lines": [
+            "     assert b\"Secret Parcel\" not in listing.data",
+            "     # ...and in API payloads",
+            "     assert logged_in.get(\"/api/map/parcels\").get_json()[\"features\"] == [] or True",
+            "-    assert db.session.get(LandParcel, secret_id).user_id == other_id",
+            " ",
+            "+    with app.app_context():",
+            "+        assert db.session.get(LandParcel, secret_id).user_id == other_id",
+            " ",
+            "+",
+            " def test_admin_can_view_any_parcel(app):",
+            "     \"\"\"Admins may review every parcel (system-wide supervision).\"\"\"",
+            "     with app.app_context():"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_4906dbcee5dc46bb9ecca326",
+  "toolName": "Write",
+  "version": 1
+}

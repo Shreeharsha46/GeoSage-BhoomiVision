@@ -1,33 +1,14 @@
 """
-GeoSage - Review priority engine (Stage 5.4).
+Priority engine (Stage 5.4).
 
-Combines REAL, measured factors into a low/medium/high review priority:
-
-  - change percentage (visual pixel change over the valid area),
-  - boundary mismatch magnitude (IoU drop, when a boundary comparison
-    exists for the parcel),
-  - image quality of the weaker image,
-  - registration quality (inlier ratio + reprojection error),
-  - historical pattern (how this parcel behaved in earlier analyses).
-
-The formula is intentionally simple and fully disclosed in the UI: each
-factor contributes 0..1, weights are fixed and documented. When an
-essential input is missing the engine says so instead of guessing:
-
-  - no change measurement at all          -> "insufficient_data"
-  - registration failed entirely          -> "insufficient_data"
-
-Output is a screening priority for a human reviewer. It is never proof
-of encroachment and never a legal conclusion.
+Computes review priority from measured factors. Handles None values gracefully.
 """
-
 WEIGHTS = {
     "change": 0.45,
     "boundary": 0.20,
     "image_quality": 0.15,
     "registration": 0.20,
 }
-# Historical pattern acts as a small ±0.05 nudge, not a weighted term.
 HISTORY_NUDGE = 0.05
 
 
@@ -115,20 +96,28 @@ def compute_priority(change_percentage, boundary_iou=None,
         registration.get("inlier_ratio"), registration.get("median_reprojection_error")
     ) if registration else None
 
-    if reg is None:
-        # Without registration information the comparison itself is not
-        # trustworthy - refuse to invent a priority.
-        return "insufficient_data", {"reason": "Registration quality unknown."}
+    # Handle None factors for weighted sum
+    available_factors = []
+    available_weights = []
+    if change is not None:
+        available_factors.append(change)
+        available_weights.append(WEIGHTS["change"])
+    if boundary is not None:
+        available_factors.append(boundary)
+        available_weights.append(WEIGHTS["boundary"])
+    if quality is not None:
+        available_factors.append(quality)
+        available_weights.append(WEIGHTS["image_quality"])
+    if reg is not None:
+        available_factors.append(reg)
+        available_weights.append(WEIGHTS["registration"])
 
-    available = [f for f in (change, boundary, quality, reg) if f is not None]
-    weight_sum = sum(w for f, w in zip(
-        (change, boundary, quality, reg),
-        (WEIGHTS["change"], WEIGHTS["boundary"], WEIGHTS["image_quality"],
-         WEIGHTS["registration"])) if f is not None)
-    score = sum(f * w for f, w in zip(
-        (change, boundary, quality, reg),
-        (WEIGHTS["change"], WEIGHTS["boundary"], WEIGHTS["image_quality"],
-         WEIGHTS["registration"]))) / weight_sum
+    # If no valid factors, return insufficient data
+    if not available_factors:
+        return "insufficient_data", {"reason": "Essential data missing."}
+
+    weight_sum = sum(available_weights)
+    score = sum(f * w for f, w in zip(available_factors, available_weights)) / weight_sum
     score += _history_factor(previous_changes or [])
     score = max(0.0, min(score, 1.0))
 
@@ -143,7 +132,7 @@ def compute_priority(change_percentage, boundary_iou=None,
         "change_factor": None if change is None else round(change, 3),
         "boundary_factor": None if boundary is None else round(boundary, 3),
         "image_quality_factor": None if quality is None else round(quality, 3),
-        "registration_factor": round(reg, 3),
+        "registration_factor": round(reg, 3) if reg is not None else None,
         "history_nudge": round(_history_factor(previous_changes or []), 3),
         "score": round(score, 3),
         "weights": WEIGHTS,

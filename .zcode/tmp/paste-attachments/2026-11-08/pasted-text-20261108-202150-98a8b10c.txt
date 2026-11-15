@@ -1,0 +1,786 @@
+MASTER PROJECT BUILDING PROMPT
+
+GeoSage– AI-POWERED RURAL LAND INTELLIGENCE & BOUNDARY VERIFICATION SYSTEM
+
+Act as a Senior AI/ML Engineer, Computer Vision Engineer, Full-Stack Developer, GIS Specialist and UI/UX Designer.
+
+I want you to develop a complete, functional, innovative engineering mini project named:
+
+GeoSage
+
+Tagline: "Intelligent Land Monitoring, Boundary Verification and Change Detection Using AI."
+
+This is an academic engineering mini project. Build it with a professional interface, real working functionality, a clear AI/ML implementation, and a project structure suitable for a college demonstration and viva.
+
+Do not create only a frontend prototype. Implement the actual backend and image-processing functionality.
+
+
+---
+
+1. PROJECT OBJECTIVE
+
+GeoSage is an AI-powered rural land intelligence system designed to assist in land monitoring and boundary verification.
+
+The system should accept:
+
+- Old satellite or drone images.
+- Recent satellite or drone images.
+- Existing land boundary information.
+- Optional land parcel details and coordinates.
+
+It should analyze the uploaded information and help users identify:
+
+1. Changes between old and recent land images.
+2. Possible land boundary mismatches.
+3. Possible encroachment areas.
+4. Changes in land usage.
+5. Unusual changes in land parcels.
+6. Differences between recorded and detected boundaries.
+
+The application must clearly communicate that AI findings are preliminary and require verification by authorized land surveyors or officials. Never present an AI prediction as a legally verified property boundary.
+
+2. TECHNOLOGY STACK
+
+Use the following technologies:
+
+Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Leaflet.js for interactive maps
+- Chart.js for analytics
+
+Backend
+
+- Python 3.11+
+- Flask
+- REST API
+
+AI and Computer Vision
+
+- OpenCV
+- NumPy
+- Pillow
+- Scikit-image
+- Scikit-learn
+- Optional PyTorch for advanced segmentation models
+
+Geospatial Processing
+
+- Rasterio
+- GeoPandas
+- Shapely
+- Folium or Leaflet
+
+Database
+
+- SQLite
+- SQLAlchemy
+
+Reports
+
+- ReportLab
+- Matplotlib
+
+Prefer free and open-source technologies.
+
+The project must work locally on Windows 11.
+
+3. MAIN APPLICATION MODULES
+
+Module 1: Authentication System
+
+Create:
+
+- Login page.
+- Registration page.
+- Logout functionality.
+- Password hashing.
+- User dashboard.
+- User-specific project history.
+
+Provide two demo roles:
+
+- Administrator.
+- Land analyst.
+
+Module 2: Land Image Upload
+
+Create an image upload interface.
+
+Allow users to upload:
+
+- Previous land image.
+- Current land image.
+- Optional boundary file (GeoJSON or KML).
+- Optional land details.
+
+Supported image formats:
+
+- JPG
+- JPEG
+- PNG
+- TIFF
+
+Features:
+
+- Image preview.
+- File validation.
+- Image size validation.
+- Upload progress.
+- Image metadata display where available.
+- Error handling.
+
+Allow the user to select the same geographical area for both images.
+
+Module 3: AI Image Comparison Engine
+
+This is the core of the project.
+
+Implement a genuine computer vision pipeline.
+
+Processing steps:
+
+1. Load both images.
+2. Validate their dimensions and formats.
+3. Preprocess images.
+4. Resize images when appropriate.
+5. Perform image registration using feature matching or another suitable alignment method.
+6. Compare the aligned images.
+7. Identify changed regions.
+8. Apply noise reduction.
+9. Generate a change mask.
+10. Calculate the percentage of changed pixels.
+11. Generate a visual comparison.
+
+Use suitable OpenCV techniques such as:
+
+- ORB feature detection.
+- Feature matching.
+- Homography-based alignment.
+- Image differencing.
+- Thresholding.
+- Morphological operations.
+- Contour detection.
+
+Do not assume that simple pixel differences automatically represent real land changes. Account for alignment problems, seasonal variation, shadows, vegetation and image quality.
+
+Generate:
+
+- Old image.
+- Recent image.
+- Difference image.
+- Change detection mask.
+- Change heatmap.
+- Before-and-after comparison.
+
+Module 4: AI Land Boundary Detection
+
+Create a boundary detection module.
+
+Requirements:
+
+- Accept uploaded boundary files.
+- Display recorded boundaries.
+- Support manual boundary marking on the image.
+- Detect candidate boundaries using image-processing techniques.
+- Compare recorded and candidate boundaries.
+- Highlight potential mismatches.
+- Calculate geometric differences where valid geospatial information exists.
+
+Use:
+
+- OpenCV contour detection.
+- Shapely geometry comparison.
+- GeoJSON support.
+- Polygon intersection and difference.
+
+IMPORTANT:
+Do not claim that an ordinary image can establish legally accurate land boundaries.
+
+When georeferencing or coordinate information is unavailable, display image-space comparisons only and clearly label them as approximate.
+
+Module 5: Land Encroachment Detection
+
+Build a possible encroachment screening feature.
+
+The system should:
+
+1. Compare the recorded parcel polygon with a detected or supplied candidate polygon.
+2. Identify areas outside or overlapping the expected boundary.
+3. Highlight suspicious regions.
+4. Calculate area differences only when a valid coordinate reference system and scale are available.
+5. Display possible boundary violations for manual review.
+
+Create three priority categories:
+
+- Low priority.
+- Medium priority.
+- High priority.
+
+These must be treated as AI-generated review priorities, not proof of illegal encroachment.
+
+Module 6: Land-Use Change Detection
+
+Create a module to analyze possible changes in land usage.
+
+Possible categories:
+
+- Vegetation.
+- Agricultural land.
+- Built-up areas.
+- Bare soil.
+- Water bodies.
+
+Use a pretrained segmentation model if practical.
+
+If no suitable trained model is available, implement a clearly labelled classical computer vision baseline and do not pretend that it is a trained AI classifier.
+
+Display:
+
+- Detected category.
+- Confidence score when supported by a model.
+- Visual segmentation.
+- Previous versus current land-use comparison.
+
+Module 7: AI Change Heatmap
+
+Create an innovative visual feature.
+
+Display the changed areas using a colour-coded overlay.
+
+Requirements:
+
+- Green: No significant detected change.
+- Yellow: Moderate detected change.
+- Red: High detected change.
+
+Allow users to:
+
+- Switch between original image and heatmap.
+- Adjust overlay opacity.
+- Zoom into changed areas.
+- Inspect individual detected regions.
+- View change statistics.
+
+Clearly distinguish pixel-change intensity from actual encroachment risk.
+
+Module 8: Historical Land Monitoring
+
+Allow users to store multiple image records for the same parcel.
+
+Example:
+
+Parcel A:
+
+- 2023 image.
+- 2024 image.
+- 2025 image.
+- 2026 image.
+
+Create a timeline showing:
+
+- Image date.
+- Change percentage.
+- Detected land-use category.
+- Boundary comparison results.
+- Previous analysis results.
+
+Provide a historical comparison dashboard.
+
+Module 9: Interactive GIS Dashboard
+
+Use Leaflet.js.
+
+Include:
+
+- Interactive map.
+- Parcel markers.
+- Boundary polygon overlays.
+- Uploaded parcel coordinates.
+- Zoom and pan controls.
+- Layer visibility controls.
+- Change-area visualization.
+
+Do not invent GPS coordinates.
+
+When location metadata is missing, allow manual coordinate entry or clearly mark the parcel as not georeferenced.
+
+Module 10: Explainable AI
+
+Add a feature called:
+
+WHY WAS THIS AREA FLAGGED?
+
+For each detected region, display:
+
+- Reason for detection.
+- Difference observed.
+- Area or pixel count.
+- Detection method.
+- Model confidence, if applicable.
+- Limitations.
+- Suggested manual verification.
+
+The explanation must be generated from actual processing results, not fabricated by an AI chatbot.
+
+Module 11: Automated PDF Report Generator
+
+Generate a professional downloadable PDF report.
+
+Include:
+
+1. Project name.
+2. Analysis ID.
+3. Parcel details.
+4. Upload dates.
+5. Previous land image.
+6. Recent land image.
+7. Difference image.
+8. Change heatmap.
+9. Boundary comparison.
+10. Change percentage.
+11. Land-use observations.
+12. Possible mismatch findings.
+13. AI confidence information.
+14. Limitations and verification warning.
+15. Final summary.
+
+Add date and time of analysis.
+
+Module 12: Smart AI Assistant
+
+Add an optional chatbot inside the application.
+
+The chatbot should answer questions about the current analysis using actual saved results.
+
+Example questions:
+
+- What changes were detected?
+- Why is this region highlighted?
+- What is the difference between both images?
+- Explain the boundary mismatch.
+- Summarize this land report.
+
+Do not allow the chatbot to invent measurements or legal conclusions.
+
+
+---
+
+4. INNOVATIVE FEATURES
+
+Add the following advanced features to make this project stand out.
+
+Innovation 1: Smart Change Timeline
+
+Compare multiple years of land images and visualize the progression of changes.
+
+Innovation 2: Boundary Mismatch Heatmap
+
+Highlight differences between supplied boundary polygons and detected candidate boundaries.
+
+Innovation 3: Explainable AI
+
+Show why the system detected a particular region as changed.
+
+Innovation 4: Confidence-Aware Results
+
+Display confidence only when a model produces a meaningful calibrated confidence score. For classical image processing, display a detection-quality indicator instead.
+
+Innovation 5: Smart Land Risk Dashboard
+
+Create a review-priority dashboard based on:
+
+- Amount of detected change.
+- Boundary mismatch.
+- Image quality.
+- Historical changes.
+
+Innovation 6: Automatic Land Report
+
+Generate a PDF containing all important findings and visual results.
+
+Innovation 7: Offline Analysis Mode
+
+Allow local image processing without requiring paid APIs or cloud AI services.
+
+Innovation 8: Human Verification System
+
+Allow the analyst to mark findings as:
+
+- Pending verification.
+- Verified by reviewer.
+- Rejected as false detection.
+
+Maintain an audit trail of review decisions.
+
+
+---
+
+5. DATABASE DESIGN
+
+Create suitable SQLite tables.
+
+Suggested tables:
+
+Users
+
+- id
+- name
+- email
+- password_hash
+- role
+
+Land_Parcels
+
+- id
+- user_id
+- parcel_name
+- location
+- latitude
+- longitude
+- coordinate_reference_system
+- created_at
+
+Land_Images
+
+- id
+- parcel_id
+- image_path
+- image_date
+- image_type
+- metadata
+
+Analysis_Results
+
+- id
+- parcel_id
+- old_image_id
+- new_image_id
+- change_percentage
+- analysis_date
+- processing_method
+- result_summary
+
+Detected_Regions
+
+- id
+- analysis_id
+- region_type
+- pixel_area
+- geographic_area
+- confidence
+- priority
+- explanation
+
+Boundary_Records
+
+- id
+- parcel_id
+- boundary_file
+- geometry_type
+- coordinate_reference_system
+
+Review_Records
+
+- id
+- analysis_id
+- reviewer_id
+- review_status
+- comments
+- reviewed_at
+
+Use proper foreign keys and database relationships.
+
+6. UI/UX DESIGN
+
+Create a professional modern GIS and AI dashboard.
+
+Design style:
+
+- Dark navy background.
+- Green and cyan accents.
+- Clean typography.
+- Modern cards.
+- Responsive layout.
+- Smooth transitions.
+- Professional charts.
+
+Main sidebar:
+
+1. Dashboard
+2. New Analysis
+3. Land Parcels
+4. Image Comparison
+5. Boundary Verification
+6. Land-Use Monitoring
+7. Historical Timeline
+8. AI Reports
+9. AI Assistant
+10. Settings
+
+Dashboard overview cards:
+
+- Total Land Parcels.
+- Total Analyses.
+- Changes Detected.
+- Pending Verification.
+
+Add an attractive homepage with:
+
+- BHOOMI VISION branding.
+- Project introduction.
+- Start Analysis button.
+- Feature overview.
+- How It Works section.
+
+The application should look like a professional land intelligence platform, not a basic student HTML project.
+
+7. PROJECT FOLDER STRUCTURE
+
+Create a clean and modular project structure.
+
+BHOOMI_VISION/
+
+app.py
+config.py
+requirements.txt
+README.md
+.env.example
+
+database/
+models.py
+db.py
+
+modules/
+image_processing.py
+image_registration.py
+change_detection.py
+boundary_detection.py
+landuse_detection.py
+geospatial.py
+risk_analysis.py
+explainable_ai.py
+report_generator.py
+
+routes/
+auth.py
+dashboard.py
+analysis.py
+parcels.py
+reports.py
+
+templates/
+base.html
+index.html
+login.html
+register.html
+dashboard.html
+analysis.html
+comparison.html
+boundary.html
+history.html
+reports.html
+assistant.html
+
+static/
+css/
+style.css
+js/
+main.js
+dashboard.js
+analysis.js
+map.js
+images/
+
+uploads/
+old_images/
+recent_images/
+boundaries/
+
+outputs/
+heatmaps/
+masks/
+reports/
+
+tests/
+test_image_processing.py
+test_change_detection.py
+test_boundaries.py
+test_routes.py
+
+sample_data/
+old_land.jpg
+recent_land.jpg
+sample_boundary.geojson
+
+Use separate modules and reusable functions. Avoid putting the entire application in one Python file.
+
+8. TESTING AND VALIDATION
+
+Implement test cases for:
+
+1. Valid image upload.
+2. Invalid image upload.
+3. Image registration.
+4. Change detection.
+5. Empty change detection.
+6. Boundary polygon comparison.
+7. Missing geospatial metadata.
+8. PDF generation.
+9. Database operations.
+10. User authentication.
+
+Create sample images for demonstration if real satellite imagery is unavailable.
+
+Clearly distinguish synthetic sample data from actual satellite imagery.
+
+Show the limitations of the detection system.
+
+9. IMPLEMENTATION PLAN
+
+Build the project in these stages.
+
+Stage 1:
+
+- Project initialization.
+- Environment setup.
+- Folder structure.
+- Flask application.
+- Database setup.
+
+Stage 2:
+
+- Login and registration.
+- Dashboard.
+- Image upload.
+
+Stage 3:
+
+- OpenCV preprocessing.
+- Image registration.
+- Image comparison.
+- Change detection.
+
+Stage 4:
+
+- Heatmap generation.
+- Boundary comparison.
+- Geospatial support.
+
+Stage 5:
+
+- Land-use classification.
+- Explainable AI.
+- Review-priority classification.
+
+Stage 6:
+
+- Historical monitoring.
+- Interactive GIS map.
+- Charts and analytics.
+
+Stage 7:
+
+- PDF report generator.
+- AI assistant.
+- Final UI improvements.
+
+Stage 8:
+
+- Testing.
+- Bug fixing.
+- Documentation.
+- Demonstration preparation.
+
+10. IMPORTANT DEVELOPMENT RULES
+
+11. Build real working functionality, not placeholder buttons.
+
+12. Do not skip backend implementation.
+
+13. Do not provide fake AI predictions.
+
+14. Do not claim to have trained a model when no training occurred.
+
+15. Use free datasets and pretrained models wherever possible.
+
+16. Keep the application runnable on a normal Windows laptop.
+
+17. Handle errors properly.
+
+18. Add comments to important functions.
+
+19. Explain the purpose of every major module.
+
+20. Keep the code beginner-friendly and easy to understand.
+
+21. Do not require paid APIs.
+
+22. Avoid unnecessarily large AI models.
+
+23. Provide installation commands for PowerShell.
+
+24. Never overwrite existing project files without explaining the changes.
+
+25. Test each module before moving to the next stage.
+
+26. FINAL DELIVERABLES
+
+At the end, provide:
+
+- Complete source code.
+- Complete folder structure.
+- requirements.txt.
+- Database setup.
+- Sample dataset.
+- Installation instructions.
+- PowerShell commands.
+- Application execution commands.
+- Testing instructions.
+- System architecture diagram.
+- Data flow diagram.
+- Use-case diagram.
+- Module descriptions.
+- Project abstract.
+- Problem statement.
+- Objectives.
+- Methodology.
+- Advantages.
+- Limitations.
+- Future scope.
+- Mini-project report content.
+- PPT presentation outline.
+- Viva questions and answers.
+
+12. HOW TO START
+
+Do not generate a huge amount of untested code in one response.
+
+First, provide:
+
+1. Project architecture.
+2. Complete folder structure.
+3. Technology explanation.
+4. Development roadmap.
+5. Required installation commands.
+
+Then begin implementation stage by stage.
+
+For each stage:
+
+- Explain what we are building.
+- Provide the complete code for every new or modified file.
+- Mention the exact file location.
+- Provide PowerShell commands.
+- Explain how to run it.
+- Explain how to test it.
+- Fix errors before proceeding.
+
+Maintain consistency across all files and modules.
+
+The final goal is a fully functional, locally runnable, AI-powered BHOOMI VISION mini project that demonstrates genuine computer vision, geospatial analysis, land-change monitoring, boundary comparison and explainable AI.
+
+Start with Stage 1.

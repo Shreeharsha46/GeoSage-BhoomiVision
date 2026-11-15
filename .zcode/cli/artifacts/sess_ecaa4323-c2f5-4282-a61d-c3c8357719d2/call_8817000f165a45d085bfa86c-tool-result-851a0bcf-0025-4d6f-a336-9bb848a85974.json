@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-11-10T11:42:04.201Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nLand-use monitoring blueprint (Stage 5).\n\nDisplays the classical land-use baseline observations stored with each\nanalysis: category proportions, transitions between the two captures and\nsegmentation overview images. Everything on the page is labelled as a\nheuristic baseline observation - NOT a trained-model prediction.\n\"\"\"\nimport json\n\nfrom flask import Blueprint, abort, jsonify, render_template, request\nfrom flask_login import current_user, login_required\n\nfrom database.db import db\nfrom database.models import AnalysisResult, LandUseObservation\nfrom modules.landuse import CATEGORY_LABELS, CATEGORIES\nfrom routes.helpers import get_analysis_or_denied, scope_parcels\n\nlanduse_bp = Blueprint(\"landuse\", __name__, url_prefix=\"/landuse\")\n\n\ndef _analyses_for_current_user():\n    parcel_ids = [p.id for p in scope_parcels(db.session.query(AnalysisResult.query.session.query.__self__ if False else None)).all()] if False else None\n    # (kept simple: scope through parcels)\n    from database.models import LandParcel\n    ids = [p.id for p in scope_parcels(db.session.query(LandParcel)).all()]\n    query = db.session.query(AnalysisResult).order_by(AnalysisResult.analysis_date.desc())\n    return query.filter(AnalysisResult.parcel_id.in_(ids)) if ids else query.filter(db.false())\n\n\n@landuse_bp.route(\"/\")\n@login_required\ndef index():\n    analyses = _analyses_for_current_user().limit(60).all()\n    selected_id = request.args.get(\"analysis\", type=int)\n    selected = None\n    observations = []\n    if selected_id:\n        analysis = get_analysis_or_denied(selected_id)\n        selected = analysis\n        observations = (db.session.query(LandUseObservation)\n                        .filter_by(analysis_id=analysis.id)\n                        .order_by(LandUseObservation.delta_proportion.desc()).all())\n    return render_template(\"landuse/index.html\", analyses=analyses,\n                           selected=selected, observations=observations,\n                           labels=CATEGORY_LABELS, categories=CATEGORIES)\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\landuse.py",
+      "structuredPatch": [
+        {
+          "oldStart": 20,
+          "oldLines": 8,
+          "newStart": 20,
+          "newLines": 7,
+          "lines": [
+            " ",
+            " ",
+            " def _analyses_for_current_user():",
+            "-    parcel_ids = [p.id for p in scope_parcels(db.session.query(AnalysisResult.query.session.query.__self__ if False else None)).all()] if False else None",
+            "-    # (kept simple: scope through parcels)",
+            "+    \"\"\"Analyses the current user may see, newest first.\"\"\"",
+            "     from database.models import LandParcel",
+            "     ids = [p.id for p in scope_parcels(db.session.query(LandParcel)).all()]",
+            "     query = db.session.query(AnalysisResult).order_by(AnalysisResult.analysis_date.desc())"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_8817000f165a45d085bfa86c",
+  "toolName": "Edit",
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T12:04:57.910Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nReports blueprint (Stage 7.1): generate and download ReportLab PDF reports.\n\nEvery PDF is built on demand from stored analysis records. Missing data or\nimages are handled gracefully; the mandatory verification disclaimer and\nplatform branding (BHOOMI VISION) are included on every report.\n\"\"\"\nfrom flask import Blueprint, abort, make_response, render_template, request, url_for\nfrom flask_login import current_user, login_required\n\nfrom database.db import db\nfrom database.models import AnalysisResult, LandParcel\nfrom modules.report import generate_report\nfrom routes.helpers import get_analysis_or_denied, scope_parcels\n\nreports_bp = Blueprint(\"reports\", __name__, url_prefix=\"/reports\")\n\n\n@reports_bp.route(\"/\")\n@login_required\ndef index():\n    parcel_ids = [p.id for p in scope_parcels(db.session.query(LandParcel)).all()]\n    analyses = (db.session.query(AnalysisResult)\n                .filter(AnalysisResult.parcel_id.in_(parcel_ids) if parcel_ids else db.false())\n                .order_by(AnalysisResult.analysis_date.desc()).all())\n    return render_template(\"reports/index.html\", analyses=analyses)\n\n\n@reports_bp.route(\"/<int:analysis_id>/download\")\n@login_required\ndef download(analysis_id):\n    analysis = get_analysis_or_denied(analysis_id)\n    pdf_bytes = generate_report(analysis)\n    response = make_response(pdf_bytes)\n    response.headers[\"Content-Type\"] = \"application/pdf\"\n    response.headers[\"Content-Disposition\"] = (\n        f\"attachment; filename=geosage_report_analysis_{analysis.id}.pdf\"\n    )\n    return response\n",
+      "afterContentLength": 1546,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\reports.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_15366946677799345297",
+  "toolName": "Write",
+  "version": 1
+}

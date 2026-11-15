@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:02:11.281Z",
+  "files": [
+    {
+      "afterContent": "# ---------------------------------------------------------------------------\n# GeoSage environment template\n# Copy this file to \".env\" and adjust the values.\n# ---------------------------------------------------------------------------\n\n# development | testing | production\nFLASK_CONFIG=development\n\n# Use a long random string in any shared/real deployment\nSECRET_KEY=change-this-to-a-long-random-string\n\n# Optional database override (default: database/geosage.db inside the project)\n# DATABASE_URL=sqlite:///C:/path/to/geosage.db\n",
+      "afterContentLength": 532,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\.env.example",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_792c6e15d84f4160be16b5cf",
+  "toolName": "Write",
+  "version": 1
+}

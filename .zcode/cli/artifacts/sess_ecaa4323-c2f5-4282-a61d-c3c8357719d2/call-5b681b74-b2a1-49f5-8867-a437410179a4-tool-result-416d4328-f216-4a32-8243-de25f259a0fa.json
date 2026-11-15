@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T14:42:06.005Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nGunicorn configuration for GeoSage production deployment.\n\nOptimized for memory-constrained environments (free hosting tiers).\nAdjust workers/threads based on available memory.\n\"\"\"\n\nimport os\n\n# Bind to port from environment (Render sets PORT)\nbind = f\"0.0.0.0:{os.environ.get('PORT', 8000)}\"\n\n# Worker configuration\n# For memory-constrained environments, use fewer workers with threads\nworkers = int(os.environ.get(\"WEB_CONCURRENCY\", 1))\nthreads = int(os.environ.get(\"WEB_THREADS\", 4))\n\n# Worker class - gthread for I/O bound applications\nworker_class = \"gthread\"\n\n# Worker timeouts (seconds)\ntimeout = 120\ngraceful_timeout = 30\n\n# Keep-alive connections\nkeepalive = 5\n\n# Max requests per worker before recycling (prevents memory leaks)\nmax_requests = 1000\nmax_requests_jitter = 100\n\n# Logging\naccesslog = \"-\"\nerrorlog = \"-\"\nloglevel = os.environ.get(\"LOG_LEVEL\", \"info\")\n\n# Preload app for memory efficiency (but requires app to be fork-safe)\npreload_app = False\n\n# Worker temp directory (use /dev/shm for performance if available)\nworker_tmp_dir = \"/dev/shm\"\n\n# Security headers (handled by Flask app, but gunicorn can add some)\nsecure_scheme_headers = {\"X-FORWARDED-PROTOCOL\": \"ssl\", \"X-FORWARDED-PROTO\": \"https\", \"X-FORWARDED-SSL\": \"on\"}\n\n# Limit request fields\nlimit_request_fields = 100\nlimit_request_field_size = 8190\n\n# Pre-fork hook\ndef pre_fork(server, worker):\n    \"\"\"Called before forking a new worker.\"\"\"\n    pass\n\n# Post-fork hook\ndef post_fork(server, worker):\n    \"\"\"Called after forking a new worker.\"\"\"\n    # Re-seed random, re-establish DB connections, etc.\n    import random\n    random.seed()\n\n# Worker abort hook\ndef worker_abort(worker):\n    \"\"\"Called when worker aborts.\"\"\"\n    pass",
+      "afterContentLength": 1710,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\gunicorn.conf.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call-5b681b74-b2a1-49f5-8867-a437410179a4",
+  "toolName": "Write",
+  "version": 1
+}

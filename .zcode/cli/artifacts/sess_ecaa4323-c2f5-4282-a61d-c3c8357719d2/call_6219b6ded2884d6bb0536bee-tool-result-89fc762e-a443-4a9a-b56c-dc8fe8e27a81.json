@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-10T11:42:40.774Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nReview blueprint (Stage 6.4): human verification workflow.\n\nOnly administrators record verification decisions (backend-enforced).\nEvery decision appends a ReviewRecord audit row with the reviewer\nidentity, previous status, new status, comments and timestamp - the\nhistory is never edited, only extended.\n\nA verification decision records a human opinion about the FINDING. It\ndoes not certify a legal boundary and the UI says so.\n\"\"\"\nfrom flask import Blueprint, abort, flash, redirect, render_template, request, url_for\nfrom flask_login import current_user, login_required\n\nfrom database.db import db\nfrom database.models import AnalysisResult, ReviewRecord\nfrom routes.helpers import can_review, get_analysis_or_denied, scope_parcels\n\nreviews_bp = Blueprint(\"reviews\", __name__, url_prefix=\"/reviews\")\n\nVALID_TRANSITIONS = {\n    ReviewRecord.STATUS_PENDING: {\n        ReviewRecord.STATUS_VERIFIED,\n        ReviewRecord.STATUS_REJECTED,\n    },\n    ReviewRecord.STATUS_VERIFIED: {ReviewRecord.STATUS_PENDING,\n                                   ReviewRecord.STATUS_REJECTED},\n    ReviewRecord.STATUS_REJECTED: {ReviewRecord.STATUS_PENDING,\n                                   ReviewRecord.STATUS_VERIFIED},\n}\n\nSTATUS_LABELS = {\n    ReviewRecord.STATUS_PENDING: \"Pending Verification\",\n    ReviewRecord.STATUS_VERIFIED: \"Verified by Reviewer\",\n    ReviewRecord.STATUS_REJECTED: \"Rejected as False Detection\",\n}\n\n\ndef _latest_status(analysis_id):\n    record = (db.session.query(ReviewRecord)\n              .filter_by(analysis_id=analysis_id)\n              .order_by(ReviewRecord.reviewed_at.desc(), ReviewRecord.id.desc())\n              .first())\n    return record.review_status if record else None\n\n\n@reviews_bp.route(\"/\")\n@login_required\ndef index():\n    \"\"\"Verification queue: analyses visible to the current user.\"\"\"\n    parcel_ids = [p.id for p in scope_parcels(\n        db.session.query(AnalysisResult.parcel_id)).all()] if False else None\n    from database.models import LandParcel\n    ids = [p.id for p in scope_parcels(db.session.query(LandParcel)).all()]\n    analyses = (db.session.query(AnalysisResult)\n                .filter(AnalysisResult.parcel_id.in_(ids) if ids else db.false())\n                .order_by(AnalysisResult.analysis_date.desc()).all())\n    queue = [{\"analysis\": a, \"status\": _latest_status(a.id),\n              \"can_review\": can_review()} for a in analyses]\n    return render_template(\"reviews/index.html\", queue=queue,\n                           status_labels=STATUS_LABELS)\n\n\n@reviews_bp.route(\"/<int:analysis_id>/record\", methods=[\"POST\"])\n@login_required\ndef record_decision(analysis_id):\n    analysis = get_analysis_or_denied(analysis_id)\n    if not can_review():\n        flash(\"Only administrators can record verification decisions.\", \"danger\")\n        return redirect(url_for(\"reviews.index\"))\n\n    new_status = request.form.get(\"status\")\n    comments = (request.form.get(\"comments\") or \"\").strip()\n    if new_status not in STATUS_LABELS:\n        flash(\"Invalid verification status.\", \"danger\")\n        return redirect(url_for(\"analysis.analysis_detail\", analysis_id=analysis_id))\n\n    previous = _latest_status(analysis_id) or ReviewRecord.STATUS_PENDING\n    if new_status != previous and new_status not in VALID_TRANSITIONS.get(previous, set()):\n        flash(f\"Transition '{previous}' -> '{new_status}' is not allowed.\",\n              \"danger\")\n        return redirect(url_for(\"analysis.analysis_detail\", analysis_id=analysis_id))\n\n    db.session.add(ReviewRecord(\n        analysis=analysis, reviewer=current_user, review_status=new_status,\n        previous_status=previous, comments=comments or None,\n    ))\n    db.session.commit()\n    flash(f\"Verification recorded: {STATUS_LABELS[new_status]}. Note: a \"\n          \"verification decision does not certify a legal boundary.\", \"info\")\n    return redirect(url_for(\"analysis.analysis_detail\", analysis_id=analysis_id))\n\n\n@reviews_bp.route(\"/<int:analysis_id>/audit\")\n@login_required\ndef audit(analysis_id):\n    analysis = get_analysis_or_denied(analysis_id)\n    records = (db.session.query(ReviewRecord)\n               .filter_by(analysis_id=analysis.id)\n               .order_by(ReviewRecord.reviewed_at.asc()).all())\n    return render_template(\"reviews/audit.html\", analysis=analysis,\n                           records=records, status_labels=STATUS_LABELS)\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\reviews.py",
+      "structuredPatch": [
+        {
+          "oldStart": 48,
+          "oldLines": 8,
+          "newStart": 48,
+          "newLines": 6,
+          "lines": [
+            " @login_required",
+            " def index():",
+            "     \"\"\"Verification queue: analyses visible to the current user.\"\"\"",
+            "-    parcel_ids = [p.id for p in scope_parcels(",
+            "-        db.session.query(AnalysisResult.parcel_id)).all()] if False else None",
+            "     from database.models import LandParcel",
+            "     ids = [p.id for p in scope_parcels(db.session.query(LandParcel)).all()]",
+            "     analyses = (db.session.query(AnalysisResult)"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_6219b6ded2884d6bb0536bee",
+  "toolName": "Edit",
+  "version": 1
+}

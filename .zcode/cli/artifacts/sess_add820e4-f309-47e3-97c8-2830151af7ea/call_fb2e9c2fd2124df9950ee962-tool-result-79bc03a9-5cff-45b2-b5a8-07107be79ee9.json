@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:26:38.065Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nAdministrator blueprint: manage authorized users.\n\nAdmin-only routes (enforced server side): list users with activity,\ndeactivate/reactivate accounts, and switch roles between analyst and\nadmin. Deactivated users cannot log in (Flask-Login honours is_active).\n\"\"\"\nfrom flask import Blueprint, flash, redirect, render_template, request, url_for\nfrom flask_login import login_required\n\nfrom database.db import db\nfrom routes.helpers import all_users, is_admin\n\nadmin_bp = Blueprint(\"admin\", __name__, url_prefix=\"/admin\")\n\n\n@admin_bp.route(\"/users\")\n@login_required\ndef users():\n    if not is_admin():\n        flash(\"Administrator access required.\", \"danger\")\n        return redirect(url_for(\"main.dashboard\"))\n    people = all_users()\n    # attach activity counts (real queries, no guesswork)\n    from database.models import AnalysisResult, LandParcel\n    for person in people:\n        person.parcel_count = (\n            db.session.query(LandParcel).filter_by(user_id=person.id).count()\n        )\n        person.analysis_count = (\n            db.session.query(AnalysisResult)\n            .join(LandParcel, AnalysisResult.parcel_id == LandParcel.id)\n            .filter(LandParcel.user_id == person.id)\n            .count()\n        )\n    return render_template(\"admin/users.html\", people=people)\n\n\n@admin_bp.route(\"/users/<int:user_id>/toggle\", methods=[\"POST\"])\n@login_required\ndef toggle_user(user_id):\n    if not is_admin():\n        flash(\"Administrator access required.\", \"danger\")\n        return redirect(url_for(\"main.dashboard\"))\n    from database.models import User\n    person = db.session.get(User, user_id)\n    if person is None:\n        flash(\"User not found.\", \"danger\")\n    elif person.id == current_user.id:\n        flash(\"You cannot deactivate your own account.\", \"warning\")\n    else:\n        person.is_active = not person.is_active\n        db.session.commit()\n        state = \"activated\" if person.is_active else \"deactivated\"\n        flash(f\"Account {person.email} {state}.\", \"info\")\n    return redirect(url_for(\"admin.users\"))\n\n\n@admin_bp.route(\"/users/<int:user_id>/role\", methods=[\"POST\"])\n@login_required\ndef change_role(user_id):\n    if not is_admin():\n        flash(\"Administrator access required.\", \"danger\")\n        return redirect(url_for(\"main.dashboard\"))\n    from database.models import User\n    person = db.session.get(User, user_id)\n    role = request.form.get(\"role\")\n    if person is None or role not in (\"admin\", \"analyst\"):\n        flash(\"Invalid user or role.\", \"danger\")\n    elif person.id == current_user.id:\n        flash(\"You cannot change your own role.\", \"warning\")\n    else:\n        person.role = role\n        db.session.commit()\n        flash(f\"{person.email} is now a {role}.\", \"info\")\n    return redirect(url_for(\"admin.users\"))\n",
+      "afterContentLength": 2778,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\admin.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_fb2e9c2fd2124df9950ee962",
+  "toolName": "Write",
+  "version": 1
+}

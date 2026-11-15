@@ -1,0 +1,43 @@
+{
+  "createdAt": "2026-11-10T11:32:13.685Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nStage 2 tests: image upload validation. Covers specification test items\n10, 11, 12 and the security requirements (content sniffing, oversized\nfiles, corrupt files, cross-user media access).\n\"\"\"\nimport io\n\nimport pytest\nfrom PIL import Image\n\nfrom database.db import db\nfrom database.models import LandImage, LandParcel, User\n\n\ndef make_png(width=200, height=150, color=(40, 110, 70)):\n    buf = io.BytesIO()\n    Image.new(\"RGB\", (width, height), color).save(buf, format=\"PNG\")\n    return buf.getvalue()\n\n\ndef make_jpeg(width=200, height=150):\n    buf = io.BytesIO()\n    Image.new(\"RGB\", (width, height), (120, 90, 30)).save(buf, format=\"JPEG\")\n    return buf.getvalue()\n\n\n@pytest.fixture()\ndef logged_in(app):\n    client = app.test_client()\n    client.post(\"/login\", data={\"email\": \"analyst@geosage.test\", \"password\": \"Analyst@1234\"})\n    with app.app_context():\n        parcel_id = db.session.query(LandParcel).filter_by(\n            parcel_name=\"Upload Parcel\").first()\n        if parcel_id is None:\n            user = db.session.query(User).filter_by(email=\"analyst@geosage.test\").first()\n            parcel = LandParcel(owner=user, parcel_name=\"Upload Parcel\")\n            db.session.add(parcel)\n            db.session.commit()\n            parcel_id = parcel.id\n    return client, parcel_id.id if hasattr(parcel_id, \"id\") else parcel_id\n\n\ndef test_valid_image_upload(app, logged_in):\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(make_png()), \"field.png\"),\n        \"image_type\": \"old\", \"image_date\": \"2024-01-15\",\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"Image added\" in response.data\n    with app.app_context():\n        img = db.session.query(LandImage).filter_by(parcel_id=parcel_id).first()\n        assert img is not None\n        assert str(img.image_date) == \"2024-01-15\"\n        # stored with a generated name - original filename never touches disk\n        assert \"field\" not in img.image_path\n\n\ndef test_invalid_extension_rejected(logged_in):\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(b\"not an image at all\"), \"malware.exe\"),\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"Unsupported file type\" in response.data\n\n\ndef test_disguised_file_rejected(logged_in):\n    \"\"\"A text file renamed to .png must be rejected by content sniffing.\"\"\"\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(b\"definitely not an image\"), \"fake.png\"),\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"could not be decoded\" in response.data\n\n\ndef test_extension_content_mismatch_rejected(logged_in):\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(make_jpeg()), \"photo.png\"),  # JPEG bytes, .png name\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"does not match\" in response.data\n\n\ndef test_corrupt_image_rejected(logged_in):\n    client, parcel_id = logged_in\n    truncated = make_png()[:40]  # cut in the middle of the file\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(truncated), \"broken.png\"),\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"could not be decoded\" in response.data or b\"Unsupported\" in response.data\n\n\ndef test_oversized_file_rejected(logged_in, monkeypatch):\n    from routes import uploads\n    monkeypatch.setattr(uploads, \"MAX_UPLOAD_BYTES\", 100)  # shrink limit for the test\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(make_png()), \"big.png\"),\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"larger than\" in response.data\n\n\ndef test_tiny_image_rejected(logged_in):\n    client, parcel_id = logged_in\n    response = client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(make_png(10, 8)), \"tiny.png\"),\n    }, content_type=\"multipart/form-data\", follow_redirects=True)\n    assert b\"too small\" in response.data\n\n\ndef test_media_route_permission_checked(app, logged_in):\n    \"\"\"Another user's image is never served through /media/image/<id>.\"\"\"\n    client, parcel_id = logged_in\n    client.post(f\"/parcels/{parcel_id}/images\", data={\n        \"image\": (io.BytesIO(make_png()), \"mine.png\"),\n    }, content_type=\"multipart/form-data\")\n\n    with app.app_context():\n        image_id = db.session.query(LandImage).first().id\n\n    # anonymous request -> redirected to login\n    anon = app.test_client()\n    assert anon.get(f\"/media/image/{image_id}\").status_code == 302\n\n    # a different analyst -> 403\n    with app.app_context():\n        stranger = User(name=\"Stranger\", email=\"stranger@geosage.test\", role=\"analyst\")\n        stranger.set_password(\"Stranger1\")\n        db.session.add(stranger)\n        db.session.commit()\n    other = app.test_client()\n    other.post(\"/login\", data={\"email\": \"stranger@geosage.test\", \"password\": \"Stranger1\"})\n    assert other.get(f\"/media/image/{image_id}\").status_code == 403\n\n    # owner -> 200 with image bytes\n    assert client.get(f\"/media/image/{image_id}\").status_code == 200\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\tests\\test_uploads.py",
+      "structuredPatch": [
+        {
+          "oldStart": 29,
+          "oldLines": 15,
+          "newStart": 29,
+          "newLines": 15,
+          "lines": [
+            "     client = app.test_client()",
+            "     client.post(\"/login\", data={\"email\": \"analyst@geosage.test\", \"password\": \"Analyst@1234\"})",
+            "     with app.app_context():",
+            "-        parcel_id = db.session.query(LandParcel).filter_by(",
+            "+        parcel = db.session.query(LandParcel).filter_by(",
+            "             parcel_name=\"Upload Parcel\").first()",
+            "-        if parcel_id is None:",
+            "+        if parcel is None:",
+            "             user = db.session.query(User).filter_by(email=\"analyst@geosage.test\").first()",
+            "             parcel = LandParcel(owner=user, parcel_name=\"Upload Parcel\")",
+            "             db.session.add(parcel)",
+            "             db.session.commit()",
+            "-            parcel_id = parcel.id",
+            "-    return client, parcel_id.id if hasattr(parcel_id, \"id\") else parcel_id",
+            "+        parcel_id = parcel.id",
+            "+    return client, parcel_id",
+            " ",
+            " ",
+            " def test_valid_image_upload(app, logged_in):"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_0f43893f54ce468f80c0ed35",
+  "toolName": "Edit",
+  "version": 1
+}

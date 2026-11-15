@@ -59,7 +59,10 @@ def _store_uploaded_image(parcel, file_input, image_type, image_date_raw):
 
 
 def _resolve_image(parcel, image_id, upload_file, image_type, date_raw):
-    """Prefer an uploaded file; fall back to a selected stored image."""
+    """Prefer an uploaded file; fall back to a selected stored image;
+    and finally to the latest image of the matching type already
+    attached to the parcel (so the New Analysis form works without
+    having to re-upload images every time)."""
     uploaded = _store_uploaded_image(parcel, upload_file, image_type, date_raw)
     if uploaded:
         return uploaded
@@ -68,7 +71,13 @@ def _resolve_image(parcel, image_id, upload_file, image_type, date_raw):
         if image is None or image.parcel_id != parcel.id:
             abort(400, description="Selected image does not belong to this parcel.")
         return image.id
-    return None
+    # Fall back to the most recent image of the requested type on this parcel.
+    latest = (db.session.query(LandImage)
+              .filter_by(parcel_id=parcel.id, image_type=image_type)
+              .order_by(LandImage.id.desc()).first())
+    if latest is None:
+        return None
+    return latest.id
 
 
 def _latest_boundary_iou(parcel):
@@ -197,7 +206,7 @@ def new_analysis():
 
         for observation in result["landuse"]["transitions"]:
             db.session.add(LandUseObservation(
-                analysis=analysis,
+                analysis_id=analysis.id,
                 category=observation["category"],
                 old_proportion=observation["old"],
                 new_proportion=observation["new"],
@@ -271,10 +280,12 @@ def analysis_detail(analysis_id):
               .order_by(ReviewRecord.reviewed_at.desc()).first())
 
     parcels = scope_parcels(db.session.query(LandParcel)).all()
+    artifacts_json = json.loads(analysis.artifacts or "{}")
     return render_template(
         "analysis/detail.html", analysis=analysis, metadata=metadata,
         regions=regions, landuse=landuse, review=review,
         artifact_keys=ARTIFACT_KEYS, parcels=parcels,
+        artifacts_json=artifacts_json,
     )
 
 

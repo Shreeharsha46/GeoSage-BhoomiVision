@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:01:35.709Z",
+  "files": [
+    {
+      "afterContent": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>GeoSage | Stage 1 Environment Check</title>\n<style>\n  :root {\n    --navy: #0b1526; --panel: #122036; --border: #1f3350;\n    --green: #2ecc71; --cyan: #00d1c1; --text: #e8eef7; --muted: #8ba0b9;\n  }\n  * { box-sizing: border-box; margin: 0; padding: 0; }\n  body {\n    font-family: 'Segoe UI', system-ui, sans-serif;\n    background: var(--navy); color: var(--text);\n    min-height: 100vh; display: flex; align-items: center; justify-content: center;\n  }\n  .card {\n    background: var(--panel); border: 1px solid var(--border);\n    border-radius: 14px; padding: 40px 48px; max-width: 580px;\n    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);\n  }\n  .badge {\n    display: inline-block; background: rgba(46, 204, 113, .12); color: var(--green);\n    border: 1px solid rgba(46, 204, 113, .4); border-radius: 999px;\n    padding: .2rem .7rem; font-size: .75rem; margin-bottom: 1rem; letter-spacing: 1px;\n  }\n  h1 { font-size: 1.9rem; letter-spacing: .5px; }\n  h1 span { color: var(--green); }\n  .tagline { color: var(--cyan); margin: .4rem 0 1.4rem; font-size: .95rem; }\n  ul { list-style: none; margin-top: 1rem; }\n  li { padding: .45rem 0; border-bottom: 1px dashed #23405f; font-size: .95rem; }\n  li::before { content: \"\\2714\"; color: var(--green); margin-right: .6rem; }\n  .note { margin-top: 1.4rem; color: var(--muted); font-size: .85rem; line-height: 1.5; }\n</style>\n</head>\n<body>\n  <main class=\"card\">\n    <span class=\"badge\">STAGE 1 &middot; ENVIRONMENT CHECK</span>\n    <h1>Geo<span>Sage</span></h1>\n    <p class=\"tagline\">Intelligent Land Monitoring, Boundary Verification and Change Detection Using AI.</p>\n    <ul>\n      <li>Flask application factory running</li>\n      <li>SQLite database created (7 relational tables)</li>\n      <li>Upload &amp; output directories ready</li>\n      <li>Configuration loaded from config.py / .env</li>\n    </ul>\n    <p class=\"note\">\n      This placeholder page is replaced by the full dashboard in Stage 2.\n      All AI findings produced by GeoSage are preliminary and always require\n      verification by authorized land surveyors or officials.\n    </p>\n  </main>\n</body>\n</html>\n",
+      "afterContentLength": 2254,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\templates\\index.html",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_f51d958c1d6b471a83c0a8d2",
+  "toolName": "Write",
+  "version": 1
+}

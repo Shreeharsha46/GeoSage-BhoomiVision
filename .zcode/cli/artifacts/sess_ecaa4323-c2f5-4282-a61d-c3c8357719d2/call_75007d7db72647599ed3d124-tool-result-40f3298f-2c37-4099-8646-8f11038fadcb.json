@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-11-10T11:42:22.177Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nHistory blueprint (Stage 6): smart change timeline + analytics.\n\nOne parcel can accumulate many images and analyses over time. The\ntimeline page lists them in order; any two analyses of the same parcel\ncan be compared side by side. All numbers come from stored records.\n\"\"\"\nimport json\n\nfrom flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for\nfrom flask_login import current_user, login_required\n\nfrom database.db import db\nfrom database.models import (AnalysisResult, BoundaryRecord, LandImage,\n                             LandParcel, LandUseObservation, ReviewRecord)\nfrom routes.helpers import get_analysis_or_denied, get_parcel_or_denied, scope_parcels\n\nhistory_bp = Blueprint(\"history\", __name__, url_prefix=\"/history\")\n\n\n@history_bp.route(\"/\")\n@login_required\ndef index():\n    parcels = scope_parcels(db.session.query(LandParcel)).order_by(\n        LandParcel.parcel_name).all()\n    selected = None\n    timeline = []\n    if parcels:\n        parcel_id = request.args.get(\"parcel\", type=int)\n        selected = next((p for p in parcels if p.id == parcel_id), parcels[0])\n        analyses = (db.session.query(AnalysisResult)\n                    .filter_by(parcel_id=selected.id)\n                    .order_by(AnalysisResult.analysis_date.asc()).all())\n        for analysis in analyses:\n            latest_review = (db.session.query(ReviewRecord)\n                             .filter_by(analysis_id=analysis.id)\n                             .order_by(ReviewRecord.reviewed_at.desc()).first())\n            landuse_top = (db.session.query(LandUseObservation)\n                           .filter_by(analysis_id=analysis.id)\n                           .order_by(db.db.func.abs(LandUseObservation.delta_proportion).desc())\n                           .first())\n            boundary_summary = None\n            try:\n                boundary_summary = json.loads(analysis.boundary_summary or \"null\")\n            except json.JSONDecodeError:\n                pass\n            timeline.append({\n                \"analysis\": analysis,\n                \"old_date\": analysis.old_image.image_date,\n                \"new_date\": analysis.new_image.image_date,\n                \"review_status\": latest_review.review_status if latest_review else None,\n                \"landuse_top\": landuse_top,\n                \"boundary\": boundary_summary,\n            })\n    return render_template(\"history/index.html\", parcels=parcels,\n                           selected=selected, timeline=timeline)\n\n\n@history_bp.route(\"/compare\")\n@login_required\ndef compare():\n    \"\"\"Compare two analyses of the same parcel side by side.\"\"\"\n    a_id = request.args.get(\"a\", type=int)\n    b_id = request.args.get(\"b\", type=int)\n    if not a_id or not b_id:\n        flash(\"Pick two analyses to compare.\", \"warning\")\n        return redirect(url_for(\"history.index\"))\n    analysis_a = get_analysis_or_denied(a_id)\n    analysis_b = get_analysis_or_denied(b_id)\n    if analysis_a.parcel_id != analysis_b.parcel_id:\n        flash(\"Both analyses must belong to the same parcel.\", \"danger\")\n        return redirect(url_for(\"history.index\"))\n    if analysis_a.analysis_date > analysis_b.analysis_date:\n        analysis_a, analysis_b = analysis_b, analysis_a\n\n    lu_a = (db.session.query(LandUseObservation)\n            .filter_by(analysis_id=analysis_a.id).all())\n    lu_b = (db.session.query(LandUseObservation)\n            .filter_by(analysis_id=analysis_b.id).all())\n    lu_by_cat = {o.category: o for o in lu_b}\n    lu_rows = [{\n        \"category\": o.category,\n        \"old\": o.old_proportion,\n        \"a_new\": o.new_proportion,\n        \"b_new\": lu_by_cat[o.category].new_proportion if o.category in lu_by_cat else None,\n    } for o in lu_a]\n\n    return render_template(\"history/compare.html\", a=analysis_a, b=analysis_b,\n                           lu_rows=lu_rows)\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\history.py",
+      "structuredPatch": [
+        {
+          "oldStart": 37,
+          "oldLines": 7,
+          "newStart": 37,
+          "newLines": 7,
+          "lines": [
+            "                              .order_by(ReviewRecord.reviewed_at.desc()).first())",
+            "             landuse_top = (db.session.query(LandUseObservation)",
+            "                            .filter_by(analysis_id=analysis.id)",
+            "-                           .order_by(db.db.func.abs(LandUseObservation.delta_proportion).desc())",
+            "+                           .order_by(db.func.abs(LandUseObservation.delta_proportion).desc())",
+            "                            .first())",
+            "             boundary_summary = None",
+            "             try:"
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_75007d7db72647599ed3d124",
+  "toolName": "Edit",
+  "version": 1
+}

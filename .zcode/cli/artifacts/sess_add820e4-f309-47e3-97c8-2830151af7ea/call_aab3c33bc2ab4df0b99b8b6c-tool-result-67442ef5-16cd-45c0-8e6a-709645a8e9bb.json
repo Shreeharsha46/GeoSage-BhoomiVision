@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:01:35.701Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nGeoSage - AI-Powered Rural Land Intelligence & Boundary Verification System.\n\nApplication entry point (Stage 1).\n\n`create_app()` follows the application-factory pattern so tests can build\nisolated app instances with their own in-memory database (see tests/).\n\nRun the development server from the project folder:\n\n    python app.py            ->  http://127.0.0.1:5000\n\"\"\"\nimport os\nfrom pathlib import Path\n\nimport click\nfrom flask import Flask, jsonify, render_template\n\nfrom config import config_by_name\nfrom database.db import db\n\n# Directory config keys that must exist before anything is uploaded/processed\nFOLDER_KEYS = (\n    \"UPLOAD_FOLDER\", \"OUTPUT_FOLDER\",\n    \"OLD_IMAGE_FOLDER\", \"RECENT_IMAGE_FOLDER\", \"BOUNDARY_FOLDER\",\n    \"HEATMAP_FOLDER\", \"MASK_FOLDER\", \"REPORT_FOLDER\",\n)\n\n\ndef ensure_folders(app):\n    \"\"\"Create all upload/output directories on first run (idempotent).\"\"\"\n    for key in FOLDER_KEYS:\n        Path(app.config[key]).mkdir(parents=True, exist_ok=True)\n\n\ndef create_app(config_name=None):\n    \"\"\"Build and configure the Flask application.\"\"\"\n    app = Flask(__name__)\n    config_name = config_name or os.environ.get(\"FLASK_CONFIG\", \"development\")\n    app.config.from_object(config_by_name[config_name])\n\n    ensure_folders(app)\n\n    # --- Extensions -------------------------------------------------------\n    db.init_app(app)\n\n    # --- Routes (Stage 1: environment-check endpoints only) ----------------\n    @app.route(\"/\")\n    def index():\n        \"\"\"Stage-1 placeholder page; replaced by the full dashboard in Stage 2.\"\"\"\n        return render_template(\"index.html\")\n\n    @app.route(\"/health\")\n    def health():\n        \"\"\"Readiness probe used by tests and by the demo checklist.\"\"\"\n        return jsonify(status=\"ok\", app=\"GeoSage\", stage=1)\n\n    # Blueprints for auth / dashboard / analysis / parcels / reports are\n    # registered here in Stages 2-7 as those modules are implemented.\n\n    # --- Database ------------------------------------------------------------\n    with app.app_context():\n        import database.models  # noqa: F401  (model classes must be imported)\n\n        db.create_all()\n\n    # --- CLI helper ------------------------------------------------------------\n    @app.cli.command(\"init-db\")\n    def init_db_command():\n        \"\"\"Create all database tables (flask --app app init-db).\"\"\"\n        db.create_all()\n        click.echo(\"Database initialized.\")\n\n    return app\n\n\nif __name__ == \"__main__\":\n    application = create_app()\n    application.run(\n        host=\"127.0.0.1\",\n        port=5000,\n        debug=application.config[\"DEBUG\"],\n        # Set FLASK_RELOADER=0 to disable the auto-reload watcher\n        use_reloader=os.environ.get(\"FLASK_RELOADER\", \"1\") == \"1\",\n    )\n",
+      "afterContentLength": 2739,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\app.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_aab3c33bc2ab4df0b99b8b6c",
+  "toolName": "Write",
+  "version": 1
+}

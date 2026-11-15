@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "config": {
+    "providerOrder": [
+      "zai-standard-api",
+      "moonshot-kimi",
+      "deepseek",
+      "new-provider"
+    ],
+    "providerConfigRules": {
+      "providerRules": [
+        {
+          "providerId": "zai-standard-api",
+          "templateId": "zai-standard-api",
+          "providerName": "Z.ai API",
+          "enabled": true,
+          "config": {
+            "group": "standard-personal",
+            "access": {
+              "type": "api-key",
+              "apiKey": "freellmapi-88c93a10a5ad8b6c8312354dd8ad30820c0b9bbe165d59c2"
+            },
+            "personalModelIds": [],
+            "modelOrder": [
+              "GLM-5.3",
+              "GLM-5.3-Flash",
+              "glm-5.3-flashx",
+              "GLM-5V-Turbo",
+              "GLM-5.1",
+              "GLM-5.1-Highspeed",
+              "GLM-5",
+              "GLM-5-Turbo",
+              "GLM-4.7",
+              "GLM-4.7-FlashX",
+              "GLM-4.7-Flash",
+              "GLM-4.6",
+              "GLM-4.5-Air",
+              "GLM-4.5",
+              "GLM-4.6V",
+              "GLM-4.6V-Flash",
+              "GLM-4.6V-FlashX",
+              "GLM-4.1V-Thinking-FlashX",
+              "GLM-4.1V-Thinking-Flash",
+              "GLM-4-FlashX-250414",
+              "GLM-4-Flash-250414",
+              "GLM-4V-Flash",
+              "codegeex-4",
+              "charglm-4",
+              "emohaa"
+            ]
+          }
+        },
+        {
+          "providerId": "moonshot-kimi",
+          "templateId": "moonshot-kimi",
+          "providerName": "Kimi",
+          "config": {
+            "group": "standard-personal",
+            "access": {
+              "type": "api-key",
+              "apiKey": "sk-ThSLXCfwfPSkhiXaCF8yHZSMhXKy33Fgec6v8hn9cfB74Iu7"
+            },
+            "personalModelIds": [],
+            "modelOrder": [
+              "kimi-k3.1-pro",
+              "kimi-k3.1-pro-highspeed",
+              "kimi-k3",
+              "kimi-k2.7-code",
+              "kimi-k2.6",
+              "kimi-k2.7-code-highspeed",
+              "k3",
+              "k3-256k"
+            ]
+          }
+        },
+        {
+          "providerId": "deepseek",
+          "templateId": "deepseek",
+          "providerName": "DeepSeek",
+          "config": {
+            "group": "standard-personal",
+            "access": {
+              "type": "api-key",
+              "apiKey": "sk-073d55c5da914eb8a8535adde0ca871f"
+            },
+            "api": {
+              "type": "openai-chat-completions"
+            },
+            "personalModelIds": [],
+            "modelOrder": [
+              "deepseek-flash",
+              "deepseek-v4-pro"
+            ]
+          }
+        },
+        {
+          "providerId": "new-provider",
+          "providerName": "Freellm",
+          "config": {
+            "group": "standard-personal",
+            "access": {
+              "type": "api-key",
+              "apiKey": "freellmapi-88c93a10a5ad8b6c8312354dd8ad30820c0b9bbe165d59c2"
+            },
+            "api": {
+              "type": "anthropic-messages",
+              "baseUrl": "http://127.0.0.1:31415/v1"
+            },
+            "personalModelIds": [
+              "nvidia nim",
+              "kilo",
+              "Agens ai",
+              "routeway",
+              "xkiro"
+            ],
+            "modelOrder": [
+              "nvidia nim",
+              "kilo",
+              "Agens ai",
+              "routeway",
+              "xkiro"
+            ]
+          }
+        }
+      ]
+    },
+    "modelConfigRules": {
+      "providerModelRules": [
+        {
+          "modelId": "GLM-5V-Turbo",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-5.1",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-5.1-Highspeed",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-5",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-5-Turbo",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.7",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.7-FlashX",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.7-Flash",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.6",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.5-Air",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.5",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.6V",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.6V-Flash",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.6V-FlashX",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.1V-Thinking-FlashX",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4.1V-Thinking-Flash",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4-FlashX-250414",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4-Flash-250414",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "GLM-4V-Flash",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "codegeex-4",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "charglm-4",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "emohaa",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "zai-standard-api"
+        },
+        {
+          "modelId": "nvidia nim",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "new-provider"
+        },
+        {
+          "modelId": "kilo",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "new-provider"
+        },
+        {
+          "modelId": "Agens ai",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "new-provider"
+        },
+        {
+          "modelId": "routeway",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "new-provider"
+        },
+        {
+          "modelId": "xkiro",
+          "config": {
+            "enabled": true
+          },
+          "providerId": "new-provider"
+        }
+      ],
+      "manualProviderModelRules": []
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "createdAt": "2026-11-10T13:10:30.027Z",
+  "files": [
+    {
+      "beforeContent": "\"\"\"\nGeoSage - Review priority engine (Stage 5.4).\n\nCombines REAL, measured factors into a low/medium/high review priority:\n\n  - change percentage (visual pixel change over the valid area),\n  - boundary mismatch magnitude (IoU drop, when a boundary comparison\n    exists for the parcel),\n  - image quality of the weaker image,\n  - registration quality (inlier ratio + reprojection error),\n  - historical pattern (how this parcel behaved in earlier analyses).\n\nThe formula is intentionally simple and fully disclosed in the UI: each\nfactor contributes 0..1, weights are fixed and documented. When an\nessential input is missing the engine says so instead of guessing:\n\n  - no change measurement at all          -> \"insufficient_data\"\n  - registration failed entirely          -> \"insufficient_data\"\n\nOutput is a screening priority for a human reviewer. It is never proof\nof encroachment and never a legal conclusion.\n\"\"\"\n\nWEIGHTS = {\n    \"change\": 0.45,\n    \"boundary\": 0.20,\n    \"image_quality\": 0.15,\n    \"registration\": 0.20,\n}\n# Historical pattern acts as a small ±0.05 nudge, not a weighted term.\nHISTORY_NUDGE = 0.05\n\n\ndef _change_factor(change_percentage):\n    \"\"\"0..1; 12% visual change or more saturates the factor.\"\"\"\n    if change_percentage is None:\n        return None\n    return min(change_percentage / 12.0, 1.0)\n\n\ndef _boundary_factor(iou):\n    \"\"\"0..1; an IoU (recorded vs candidate boundary) below 0.5 saturates.\n\n    IoU 1.0 (identical) -> 0; IoU <= 0.5 -> 1. None when no boundary\n    comparison exists for this analysis.\n    \"\"\"\n    if iou is None:\n        return None\n    if iou >= 1.0:\n        return 0.0\n    if iou <= 0.5:\n        return 1.0\n    return (1.0 - iou) / 0.5\n\n\ndef _image_quality_factor(quality_a, quality_b):\n    \"\"\"0..1 blur/contrast penalty from the WORGER of the two images.\n\n    Uses the Laplacian-variance blur score relative to a soft reference:\n    under ~100 the image is very soft. Both values are real measurements.\n    \"\"\"\n    scores = [q[\"blur_score\"] for q in (quality_a, quality_b) if q]\n    if not scores:\n        return None\n    weakest = min(scores)\n    if weakest >= 400:\n        return 0.0\n    return min(max((400 - weakest) / 400, 0.0), 1.0)\n\n\ndef _registration_factor(inlier_ratio, median_error):\n    \"\"\"0..1 registration risk; good alignment -> 0, weak -> 1.\"\"\"\n    if inlier_ratio is None:\n        return None\n    ratio_risk = 1.0 - min(inlier_ratio / 0.7, 1.0)     # 0.7+ inliers -> 0 risk\n    error_risk = 0.0\n    if median_error is not None:\n        error_risk = min(median_error / 8.0, 1.0)       # 8 px -> saturated\n    return min(0.6 * ratio_risk + 0.4 * error_risk, 1.0)\n\n\ndef _history_factor(previous_changes):\n    \"\"\"Small nudge from earlier analyses of the same parcel.\n\n    Repeated moderate changes hint at an ongoing process; a quiet\n    history slightly lowers the priority of a marginal new result.\n    \"\"\"\n    if not previous_changes:\n        return 0.0\n    recent = previous_changes[:3]\n    average = sum(c for c in recent if c is not None) / len(recent)\n    if average >= 8.0:\n        return HISTORY_NUDGE\n    if average <= 1.0:\n        return -HISTORY_NUDGE\n    return 0.0\n\n\ndef compute_priority(change_percentage, boundary_iou=None,\n                     image_quality=None, registration=None,\n                     previous_changes=None):\n    \"\"\"Return (priority_label, factor_breakdown_dict).\n\n    Labels: 'low' | 'medium' | 'high' | 'insufficient_data'.\n    The breakdown contains every 0..1 factor (None when that input was\n    not available) so the UI can show exactly which term did what.\n    \"\"\"\n    if change_percentage is None:\n        return \"insufficient_data\", {\"reason\": \"No change measurement available.\"}\n\n    change = _change_factor(change_percentage)\n    boundary = _boundary_factor(boundary_iou)\n    quality = _image_quality_factor(**image_quality) if image_quality else None\n    reg = _registration_factor(\n        registration.get(\"inlier_ratio\"), registration.get(\"median_reprojection_error\")\n    ) if registration else None\n\n    if reg is None:\n        # Without registration information the comparison itself is not\n        # trustworthy - refuse to invent a priority.\n        return \"insufficient_data\", {\"reason\": \"Registration quality unknown.\"}\n\n    available = [f for f in (change, boundary, quality, reg) if f is not None]\n    weight_sum = sum(w for f, w in zip(\n        (change, boundary, quality, reg),\n        (WEIGHTS[\"change\"], WEIGHTS[\"boundary\"], WEIGHTS[\"image_quality\"],\n         WEIGHTS[\"registration\"])) if f is not None)\n    score = sum(f * w for f, w in zip(\n        (change, boundary, quality, reg),\n        (WEIGHTS[\"change\"], WEIGHTS[\"boundary\"], WEIGHTS[\"image_quality\"],\n         WEIGHTS[\"registration\"]))) / weight_sum\n    score += _history_factor(previous_changes or [])\n    score = max(0.0, min(score, 1.0))\n\n    if score >= 0.55:\n        label = \"high\"\n    elif score >= 0.25:\n        label = \"medium\"\n    else:\n        label = \"low\"\n\n    breakdown = {\n        \"change_factor\": None if change is None else round(change, 3),\n        \"boundary_factor\": None if boundary is None else round(boundary, 3),\n        \"image_quality_factor\": None if quality is None else round(quality, 3),\n        \"registration_factor\": round(reg, 3),\n        \"history_nudge\": round(_history_factor(previous_changes or []), 3),\n        \"score\": round(score, 3),\n        \"weights\": WEIGHTS,\n    }\n    return label, breakdown\n",
+      "existedBefore": true,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\modules\\priority.py",
+      "structuredPatch": [
+        {
+          "oldStart": 120,
+          "oldLines": 15,
+          "newStart": 120,
+          "newLines": 27,
+          "lines": [
+            "         # trustworthy - refuse to invent a priority.",
+            "         return \"insufficient_data\", {\"reason\": \"Registration quality unknown.\"}",
+            " ",
+            "-    available = [f for f in (change, boundary, quality, reg) if f is not None]",
+            "-    weight_sum = sum(w for f, w in zip(",
+            "-        (change, boundary, quality, reg),",
+            "-        (WEIGHTS[\"change\"], WEIGHTS[\"boundary\"], WEIGHTS[\"image_quality\"],",
+            "-         WEIGHTS[\"registration\"])) if f is not None)",
+            "-    score = sum(f * w for f, w in zip(",
+            "-        (change, boundary, quality, reg),",
+            "-        (WEIGHTS[\"change\"], WEIGHTS[\"boundary\"], WEIGHTS[\"image_quality\"],",
+            "-         WEIGHTS[\"registration\"]))) / weight_sum",
+            "+    # Filter out None factors before computing weighted sum",
+            "+    available_factors = []",
+            "+    available_weights = []",
+            "+    if change is not None:",
+            "+        available_factors.append(change)",
+            "+        available_weights.append(WEIGHTS[\"change\"])",
+            "+    if boundary is not None:",
+            "+        available_factors.append(boundary)",
+            "+        available_weights.append(WEIGHTS[\"boundary\"])",
+            "+    if quality is not None:",
+            "+        available_factors.append(quality)",
+            "+        available_weights.append(WEIGHTS[\"image_quality\"])",
+            "+    available_factors.append(reg)",
+            "+    available_weights.append(WEIGHTS[\"registration\"])",
+            "+",
+            "+    # If no valid factors, return insufficient data",
+            "+    if not available_factors:",
+            "+        return \"insufficient_data\", {\"reason\": \"Essential data missing.\"}",
+            "+",
+            "+    weight_sum = sum(available_weights)",
+            "+    score = sum(f * w for f, w in zip(available_factors, available_weights)) / weight_sum",
+            "     score += _history_factor(previous_changes or [])",
+            "     score = max(0.0, min(score, 1.0))",
+            " "
+          ]
+        }
+      ]
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "Edit_s03b2aq58yjd",
+  "toolName": "Edit",
+  "version": 1
+}

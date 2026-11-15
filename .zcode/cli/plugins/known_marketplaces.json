@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "marketplaces": [
+    {
+      "id": "zcode-plugins-official",
+      "source": {
+        "source": "url",
+        "url": "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json"
+      },
+      "name": "zcode-plugins-official",
+      "description": "Official ZCode plugins marketplace: built-in and community plugins for ZCode.",
+      "addedAt": "2026-11-07T12:28:35.250Z",
+      "pluginCount": 68,
+      "lastUpdated": "2026-11-10T11:45:29.533Z"
+    },
+    {
+      "id": "claude-plugins-official",
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      },
+      "name": "claude-plugins-official",
+      "description": "Directory of popular Claude Code extensions including development tools, productivity plugins, and MCP integrations",
+      "addedAt": "2026-11-07T12:28:35.250Z",
+      "pluginCount": 0
+    }
+  ]
+}

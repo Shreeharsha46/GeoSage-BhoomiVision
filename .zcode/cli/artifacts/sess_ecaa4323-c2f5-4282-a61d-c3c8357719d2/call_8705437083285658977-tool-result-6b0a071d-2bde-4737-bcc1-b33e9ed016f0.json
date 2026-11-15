@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T12:10:54.535Z",
+  "files": [
+    {
+      "afterContent": "\"\"\"\nAssistant blueprint (Stage 7.2): offline retrieval-based assistant.\n\nAnswers questions about stored analysis records.\n\"\"\"\nfrom flask import Blueprint, jsonify, request\nfrom flask_login import login_required\nimport json\n\nfrom database.db import db\nfrom database.models import AnalysisResult, ReviewRecord, LandUseObservation\nfrom modules.assistant import answer_question\nfrom routes.helpers import get_analysis_or_denied\n\nassistant_bp = Blueprint(\"assistant\", __name__, url_prefix=\"/assistant\")\n\n@assistant_bp.route(\"/\")\n@login_required\ndef index():\n    return render_template(\"assistant/index.html\")\n\n@assistant_bp.route(\"/ask\", methods=[\"POST\"])\n@login_required\ndef ask():\n    analysis_id = request.form.get(\"analysis_id\", type=int)\n    question = request.form.get(\"question\", \"\")\n    if not analysis_id:\n        return jsonify(answer=\"Please select an analysis.\")\n    \n    analysis = get_analysis_or_denied(analysis_id)\n    \n    # Assemble the record\n    review = db.session.query(ReviewRecord).filter_by(analysis_id=analysis.id).order_by(ReviewRecord.id.desc()).first()\n    landuse = db.session.query(LandUseObservation).filter_by(analysis_id=analysis.id).all()\n    \n    record = {\n        \"analysis_id\": analysis.id,\n        \"change_percentage\": analysis.change_percentage,\n        \"review_status\": review.review_status if review else None,\n        \"regions\": [], # would load from DB if needed\n        \"boundary_summary\": json.loads(analysis.boundary_summary or \"null\"),\n        \"landuse\": {\n            \"transitions\": [{\"label\": o.category, \"old\": o.old_proportion, \"new\": o.new_proportion, \"delta\": o.delta_proportion} for o in landuse]\n        },\n        \"priority\": {\"label\": analysis.review_priority}\n    }\n    \n    answer = answer_question(record, question)\n    return jsonify(answer=answer)\n",
+      "afterContentLength": 1807,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\routes\\assistant.py",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_8705437083285658977",
+  "toolName": "Write",
+  "version": 1
+}

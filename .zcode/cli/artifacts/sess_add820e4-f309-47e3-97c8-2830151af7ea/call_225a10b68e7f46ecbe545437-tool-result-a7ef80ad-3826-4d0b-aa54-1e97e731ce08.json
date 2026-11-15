@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-08T15:29:02.129Z",
+  "files": [
+    {
+      "afterContent": "/* GeoSage · BHOOMI VISION - shared front-end helpers */\n\"use strict\";\n\nconst GeoSage = {\n  csrfToken: () => document.querySelector('meta[name=\"csrf-token\"]')?.content || \"\",\n\n  /** fetch() wrapper that sends the CSRF token and parses JSON replies. */\n  async api(url, options = {}) {\n    const opts = Object.assign({ headers: {} }, options);\n    opts.headers[\"X-CSRFToken\"] = GeoSage.csrfToken();\n    if (opts.json !== undefined) {\n      opts.headers[\"Content-Type\"] = \"application/json\";\n      opts.body = JSON.stringify(opts.json);\n      delete opts.json;\n    }\n    const response = await fetch(url, opts);\n    let data = null;\n    try { data = await response.json(); } catch (e) { /* non-JSON reply */ }\n    if (!response.ok) {\n      const message = (data && (data.error || data.message)) || `Request failed (${response.status})`;\n      GeoSage.toast(message, \"danger\");\n      throw new Error(message);\n    }\n    return data;\n  },\n\n  toast(message, kind = \"info\", timeout = 5000) {\n    let stack = document.querySelector(\".toast-stack\");\n    if (!stack) {\n      stack = document.createElement(\"div\");\n      stack.className = \"toast-stack\";\n      document.body.appendChild(stack);\n    }\n    const el = document.createElement(\"div\");\n    el.className = `toast-gs ${kind}`;\n    el.textContent = message;\n    stack.appendChild(el);\n    setTimeout(() => el.remove(), timeout);\n  },\n};\n\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  // Mobile sidebar toggle\n  const toggle = document.querySelector(\".sidebar-toggle\");\n  if (toggle) {\n    toggle.addEventListener(\"click\", () =>\n      document.querySelector(\".sidebar\").classList.toggle(\"show\"));\n  }\n\n  // Server flash messages -> toasts, then remove placeholders\n  document.querySelectorAll(\".flash-data\").forEach((el) => {\n    GeoSage.toast(el.dataset.message, el.dataset.category || \"info\");\n    el.remove();\n  });\n\n  // Confirmation dialogs on destructive forms\n  document.querySelectorAll(\"form[data-confirm]\").forEach((form) => {\n    form.addEventListener(\"submit\", (event) => {\n      if (!window.confirm(form.dataset.confirm)) event.preventDefault();\n    });\n  });\n});\n",
+      "afterContentLength": 2133,
+      "beforeContent": null,
+      "existedBefore": false,
+      "path": "C:\\Users\\SHREEHARSHA\\.zcode\\workspace\\draft-7e19043d-a505-4498-9fd8-e23097e2fd91\\GeoSage\\static\\js\\main.js",
+      "structuredPatch": []
+    }
+  ],
+  "kind": "workspace_file_before_change",
+  "toolCallId": "call_225a10b68e7f46ecbe545437",
+  "toolName": "Write",
+  "version": 1
+}

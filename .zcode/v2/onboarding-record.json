@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "deviceMid": "edf82b7c-1c78-465a-a8be-39f83271657e",
+  "entries": [
+    {
+      "userId": "d3fc23df-c8b5-408c-a88b-a4b583dec6dd",
+      "occupation": "student",
+      "interfaceMode": null,
+      "memoryEnabled": null,
+      "proactiveSuggestionsEnabled": null,
+      "completedAt": "2026-11-07T12:28:11.988Z",
+      "uploadState": "pending"
+    }
+  ],
+  "decisions": [
+    {
+      "userId": null,
+      "status": "existing_local_user",
+      "reason": "existing_local_task",
+      "decidedAt": "2026-11-08T16:37:30.151Z"
+    }
+  ]
+}
