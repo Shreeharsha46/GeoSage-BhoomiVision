@@ -40,6 +40,38 @@ const GeoSage = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  // --- Theme toggle (light/dark mode) ---
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = themeToggle?.querySelector("i");
+  const savedTheme = localStorage.getItem("geosage-theme");
+
+  function applyTheme(theme) {
+    if (theme === "light") {
+      document.body.classList.add("theme-light");
+      themeIcon?.classList.replace("bi-moon-stars", "bi-sun-fill");
+    } else {
+      document.body.classList.remove("theme-light");
+      themeIcon?.classList.replace("bi-sun-fill", "bi-moon-stars");
+    }
+  }
+
+  // Apply saved theme or default to dark
+  if (savedTheme) {
+    applyTheme(savedTheme);
+  } else {
+    // Default: dark mode (no class)
+    applyTheme("dark");
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isLight = document.body.classList.contains("theme-light");
+      const next = isLight ? "dark" : "light";
+      localStorage.setItem("geosage-theme", next);
+      applyTheme(next);
+    });
+  }
+
   // Mobile sidebar toggle
   const toggle = document.querySelector(".sidebar-toggle");
   if (toggle) {

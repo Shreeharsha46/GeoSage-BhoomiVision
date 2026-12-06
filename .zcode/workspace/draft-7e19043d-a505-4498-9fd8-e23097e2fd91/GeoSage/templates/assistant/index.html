@@ -10,19 +10,22 @@
                 <form id="askForm">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
-                        <label>Analysis</label>
+                        <label class="form-label">Analysis</label>
                         <select name="analysis_id" class="form-select bg-dark text-light" required>
                             <option value="">Select analysis...</option>
                             {% for a in analyses %}
                             <option value="{{ a.id }}">Analysis #{{ a.id }} ({{ a.parcel.parcel_name }})</option>
                             {% endfor %}
                         </select>
+                        {% if not analyses %}
+                        <p class="text-muted small mt-2">No analyses available yet.</p>
+                        {% endif %}
                     </div>
                     <div class="mb-3">
-                        <label>Your Question</label>
+                        <label class="form-label">Your Question</label>
                         <textarea name="question" class="form-control bg-dark text-light" rows="3" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Ask Assistant</button>
+                    <button type="submit" class="btn btn-success w-100" id="askBtn">Ask Assistant</button>
                 </form>
             </div>
         </div>
@@ -44,7 +47,7 @@
         <div class="card bg-gs-card border-gs">
             <div class="card-header border-gs">Assistant Answer</div>
             <div class="card-body">
-                <div id="answerPanel" class="text-light">
+                <div id="answerPanel" class="text-light" style="min-height:200px;">
                     <p class="text-muted">Select an analysis and ask a question to get started.</p>
                 </div>
             </div>
@@ -52,24 +55,55 @@
     </div>
 </div>
 <script>
-    document.getElementById('askForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const form = e.target;
-        const analysisId = form.analysis_id.value;
-        const question = form.question.value;
-        const panel = document.getElementById('answerPanel');
-        panel.innerHTML = '<p class="text-info">Loading...</p>';
-        try {
-            const res = await fetch(`/assistant/ask`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ analysis_id: analysisId, question: question })
-            });
-            const data = await res.json();
-            panel.innerHTML = `<p>${data.answer}</p>`;
-        } catch (err) {
-            panel.innerHTML = '<p class="text-danger">Error: ' + err.message + '</p>';
-        }
-    });
+(function() {
+  const form = document.getElementById('askForm');
+  const btn = document.getElementById('askBtn');
+  const panel = document.getElementById('answerPanel');
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const analysisId = form.analysis_id.value;
+    const question = form.question.value;
+
+    if (!analysisId) {
+      panel.innerHTML = '<p class="text-danger">Please select an analysis.</p>';
+      return;
+    }
+
+    // Loading state
+    panel.innerHTML = '<div class="text-muted"><i class="bi bi-arrow-repeat spin me-1"></i> Thinking…</div>';
+    btn.disabled = true;
+    btn.textContent = 'Thinking…';
+
+    try {
+      const res = await fetch('/assistant/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': csrfToken,
+        },
+        body: new URLSearchParams({ analysis_id: analysisId, question: question })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        panel.innerHTML = `<p class="text-danger">Error: ${data.answer || 'Request failed'}</p>`;
+        return;
+      }
+
+      // Safe rendering: use textContent to prevent HTML injection
+      const p = document.createElement('p');
+      p.textContent = data.answer;
+      panel.innerHTML = '';
+      panel.appendChild(p);
+    } catch (err) {
+      panel.innerHTML = `<p class="text-danger">Error: ${err.message || 'Unknown error'}</p>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ask Assistant';
+    }
+  });
+})();
 </script>
 {% endblock %}

@@ -270,8 +270,8 @@ def analysis_detail(analysis_id):
         metadata = json.loads(analysis.processing_metadata or "{}")
     except json.JSONDecodeError:
         pass
-    regions = analysis.regions
-    explanations = []
+    regions = list(analysis.regions)
+    regions.sort(key=lambda r: r.pixel_area or 0, reverse=True)
 
     landuse = db.session.query(LandUseObservation).filter_by(
         analysis_id=analysis.id).all()
@@ -281,11 +281,14 @@ def analysis_detail(analysis_id):
 
     parcels = scope_parcels(db.session.query(LandParcel)).all()
     artifacts_json = json.loads(analysis.artifacts or "{}")
+    old_image = analysis.old_image
+    new_image = analysis.new_image
     return render_template(
         "analysis/detail.html", analysis=analysis, metadata=metadata,
         regions=regions, landuse=landuse, review=review,
         artifact_keys=ARTIFACT_KEYS, parcels=parcels,
         artifacts_json=artifacts_json,
+        old_image=old_image, new_image=new_image,
     )
 
 
