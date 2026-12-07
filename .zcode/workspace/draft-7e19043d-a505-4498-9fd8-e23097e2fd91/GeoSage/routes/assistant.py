@@ -37,30 +37,39 @@ def ask():
     
     analysis = get_analysis_or_denied(analysis_id)
     
+    metadata = {}
+    try:
+        metadata = json.loads(analysis.processing_metadata or "{}")
+    except json.JSONDecodeError:
+        pass
+    change_stats = metadata.get("change", {})
+    landuse_meta = metadata.get("landuse", {})
+
     # Assemble the record
     review = db.session.query(ReviewRecord).filter_by(analysis_id=analysis.id).order_by(ReviewRecord.id.desc()).first()
     landuse = db.session.query(LandUseObservation).filter_by(analysis_id=analysis.id).all()
     regions = db.session.query(DetectedRegion).filter_by(analysis_id=analysis.id).order_by(DetectedRegion.id).all()
     
+    # Use metadata landuse if available, otherwise fall back to DB
+    landuse_transitions = landuse_meta.get("transitions", [])
+    if not landuse_transitions:
+        landuse_transitions = [{"label": o.category, "old": o.old_proportion, "new": o.new_proportion, "delta": o.delta_proportion} for o in landuse]
+
     record = {
         "analysis_id": analysis.id,
         "change_percentage": analysis.change_percentage,
-        "changed_pixels": None,
-        "valid_pixels": None,
+        "changed_pixels": change_stats.get("changed_pixels"),
+        "valid_pixels": change_stats.get("valid_pixels"),
         "review_status": review.review_status if review else None,
         "regions": [{
             "index": i + 1,
             "pixel_area": r.pixel_area,
             "priority": r.priority,
             "explanation": r.explanation,
-            "mean_intensity": r.mean_intensity,
-            "detection_method": r.detection_method,
-            "bbox": r.bbox,
-            "centroid": r.centroid,
         } for i, r in enumerate(regions)],
         "boundary_summary": json.loads(analysis.boundary_summary or "null"),
         "landuse": {
-            "transitions": [{"label": o.category, "old": o.old_proportion, "new": o.new_proportion, "delta": o.delta_proportion} for o in landuse]
+            "transitions": landuse_transitions
         },
         "priority": {"label": analysis.review_priority}
     }

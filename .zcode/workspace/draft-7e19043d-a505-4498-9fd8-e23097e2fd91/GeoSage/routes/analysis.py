@@ -168,10 +168,16 @@ def new_analysis():
     )
 
     # ---- Persist --------------------------------------------------------------
+    # Filter out non-serializable data from landuse (segmentation contains bytes)
+    landuse = result.get("landuse", {}).copy()
+    if "segmentation" in landuse:
+        del landuse["segmentation"]
     analysis.processing_metadata = json.dumps({
         "registration": result["registration"],
         "quality": result["quality"],
         "processing_seconds": result["processing_seconds"],
+        "change": result.get("change", {}),
+        "landuse": landuse,
     })
     analysis.artifacts = json.dumps(result.get("artifacts", {}))
 
@@ -270,8 +276,22 @@ def analysis_detail(analysis_id):
         metadata = json.loads(analysis.processing_metadata or "{}")
     except json.JSONDecodeError:
         pass
-    regions = list(analysis.regions)
-    regions.sort(key=lambda r: r.pixel_area or 0, reverse=True)
+    regions_obj = list(analysis.regions)
+    regions_obj.sort(key=lambda r: r.pixel_area or 0, reverse=True)
+
+    # Convert regions to serializable dicts for the JS panel
+    regions_serializable = []
+    for r in regions_obj:
+        regions_serializable.append({
+            "id": r.id,
+            "pixel_area": r.pixel_area,
+            "priority": r.priority,
+            "explanation": r.explanation,
+            "mean_intensity": r.mean_intensity,
+            "detection_method": r.detection_method,
+            "bbox": r.bbox,
+            "centroid": r.centroid
+        })
 
     landuse = db.session.query(LandUseObservation).filter_by(
         analysis_id=analysis.id).all()
@@ -279,16 +299,28 @@ def analysis_detail(analysis_id):
               .filter_by(analysis_id=analysis.id)
               .order_by(ReviewRecord.reviewed_at.desc()).first())
 
+    boundary_summary = {}
+    if analysis.boundary_summary:
+        try:
+            boundary_summary = json.loads(analysis.boundary_summary)
+        except json.JSONDecodeError:
+            pass
+
     parcels = scope_parcels(db.session.query(LandParcel)).all()
     artifacts_json = json.loads(analysis.artifacts or "{}")
     old_image = analysis.old_image
     new_image = analysis.new_image
+    change_stats = metadata.get("change", {})
+
     return render_template(
         "analysis/detail.html", analysis=analysis, metadata=metadata,
-        regions=regions, landuse=landuse, review=review,
+        regions=regions_obj, regions_serializable=regions_serializable,
+        landuse=landuse, review=review,
         artifact_keys=ARTIFACT_KEYS, parcels=parcels,
         artifacts_json=artifacts_json,
         old_image=old_image, new_image=new_image,
+        boundary_summary=boundary_summary,
+        change_stats=change_stats,
     )
 
 

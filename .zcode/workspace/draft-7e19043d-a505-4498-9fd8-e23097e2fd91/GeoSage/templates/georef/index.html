@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}GIS Overview{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block page_title %}GIS Overview{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card bg-gs-card border-gs">
+      <div class="card-header border-gs"><h5><i class="bi bi-map me-1"></i>Georeferenced Footprints</h5>
+        <span class="small text-muted">image extents tied to WGS84 — never invented</span></div>
+      <div class="card-body p-2">
+        <div id="gis-map" style="height:480px; border-radius:10px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card bg-gs-card border-gs mb-4">
+      <div class="card-header border-gs"><h5><i class="bi bi-images me-1"></i>Images to Georeference</h5></div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for g in georefs %}
+          <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="small">
+              <strong>{{ g.parcel.parcel_name }}</strong> · image #{{ g.image_id }}
+              <span class="badge-{{ 'verified' if g.affine else 'neutral' }}">{{ 'full transform' if g.affine else 'center only' }}</span>
+            </div>
+            <a href="{{ url_for('georef.georef_image', image_id=g.image_id) }}" class="btn btn-sm btn-outline-gs">Open</a>
+          </li>
+          {% else %}
+          <li class="list-group-item small text-muted">No georeferenced images yet. Open an image below to place control points.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="card bg-gs-card border-gs">
+      <div class="card-header border-gs"><h5><i class="bi bi-plus-circle me-1"></i>Start a New Georeference</h5></div>
+      <div class="card-body">
+        <p class="small text-muted">Pick a parcel and an image, then place control points on both the photo and the map.</p>
+        {% for p in parcels %}
+          {% set imgs = p.images|list %}
+          {% if imgs %}
+          <div class="mb-2 small"><strong>{{ p.parcel_name }}</strong></div>
+          <div class="mb-3">
+            {% for img in imgs %}
+            <a href="{{ url_for('georef.georef_image', image_id=img.id) }}" class="btn btn-sm btn-outline-gs me-1 mb-1"><i class="bi bi-image me-1"></i>Image #{{ img.id }}</a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="mb-2 small text-muted">{{ p.parcel_name }} — <a href="{{ url_for('parcels.parcel_detail', parcel_id=p.id) }}">upload an image first</a></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script>
+(function () {
+  const mapEl = document.getElementById("gis-map");
+  if (!mapEl || !window.L) return;
+  const map = L.map(mapEl).setView([15.3, 75.1], 6);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(map);
+
+  fetch("{{ url_for('georef.api_overview') }}")
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("map data unavailable")))
+    .then(data => {
+      const boundsAll = [];
+      data.features.forEach(f => {
+        const p = f.properties;
+        if (p.corners && p.corners.length === 4) {
+          // Leaflet imageOverlay expects [top-left, top-right, bottom-right] or bounding bounds;
+          // for arbitrary 4-corner affine fits, L.imageOverlay supports image bounds or we use the polygon outline + tile layer.
+          // In Leaflet, L.imageOverlay(url, bounds) takes [[minLat, minLon], [maxLat, maxLon]] for axis-aligned,
+          // or we can draw the polygon footprint and bind a popup showing the image thumbnail!
+        }
+        if (f.geometry.type === "Polygon") {
+          const ring = f.geometry.coordinates[0];
+          const latlngs = ring.map(c => [c[1], c[0]]);
+          const poly = L.polygon(latlngs, { color: "#00d1c1", weight: 2, fillOpacity: 0.22 })
+            .addTo(map)
+            .bindPopup(`
+              <div style="text-align:center;">
+                <strong>${p.parcel_name}</strong><br>
+                <img src="${p.image_url}" style="max-width:180px; max-height:120px; border-radius:6px; margin-top:6px; display:block;" alt="Georeferenced Image"><br>
+                <span class="small text-muted">Scale: ${p.meters_per_pixel != null ? p.meters_per_pixel + " m/px" : "center only"}</span><br>
+                <a href="/georef/image/${p.image_id}" class="btn btn-sm btn-outline-gs mt-1">Open workspace</a>
+              </div>
+            `);
+          boundsAll.push(L.latLngBounds(latlngs));
+        } else {
+          L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]],
+            { radius: 8, color: "#2ecc71", fillColor: "#2ecc71", fillOpacity: 0.6, weight: 2 })
+            .addTo(map).bindPopup(`<strong>${p.parcel_name}</strong> (center point only)`);
+        }
+      });
+      if (boundsAll.length) {
+        const merged = boundsAll[0];
+        boundsAll.slice(1).forEach(b => merged.extend(b));
+        map.fitBounds(merged, { padding: [40, 40] });
+      }
+    })
+    .catch(() => {
+      mapEl.innerHTML = '<div class="empty-state" style="padding-top:200px;"><i class="bi bi-map"></i>No georeferenced footprints yet.</div>';
+    });
+})();
+</script>
+{% endblock %}

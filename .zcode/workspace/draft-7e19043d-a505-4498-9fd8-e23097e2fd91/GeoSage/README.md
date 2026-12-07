@@ -1,3 +1,16 @@
+# GeoSage · BHOOMI VISION
+### AI-Powered Rural Land Intelligence, Boundary Verification & Affine Georeferencing Platform
+
+---
+
+## 📚 Technical Documentation & Specifications
+For detailed architecture, specifications, and developer guides, please refer to:
+- **[PROJECT_MATERIALS.md](PROJECT_MATERIALS.md)** — Bill of Materials, tech stack, algorithm design, and database schema.
+- **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** — Repository layout, feature-to-file mapping, and future recommendations.
+
+---
+
+
 # GeoSage - BHOOMI VISION
 
 **AI-Powered Rural Land Intelligence & Boundary Verification System**

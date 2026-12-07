@@ -1,109 +1,136 @@
 {% extends "base.html" %}
-{% block title %}Smart Assistant{% endblock %}
+{% block title %}AI Assistant{% endblock %}
 {% block page_title %}AI Assistant{% endblock %}
 {% block content %}
 <div class="row g-4">
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <div class="card bg-gs-card border-gs mb-4">
-            <div class="card-header border-gs">Ask About Analysis</div>
+            <div class="card-header border-gs"><h5><i class="bi bi-robot me-1"></i>Analysis Context</h5></div>
             <div class="card-body">
                 <form id="askForm">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
-                        <label class="form-label">Analysis</label>
-                        <select name="analysis_id" class="form-select bg-dark text-light" required>
+                        <label class="form-label">Select Analysis</label>
+                        <select name="analysis_id" class="form-select" required>
                             <option value="">Select analysis...</option>
                             {% for a in analyses %}
-                            <option value="{{ a.id }}">Analysis #{{ a.id }} ({{ a.parcel.parcel_name }})</option>
+                            <option value="{{ a.id }}">#{{ a.id }} - {{ a.parcel.parcel_name }} ({{ a.analysis_date.strftime('%Y-%m-%d') }})</option>
                             {% endfor %}
                         </select>
-                        {% if not analyses %}
-                        <p class="text-muted small mt-2">No analyses available yet.</p>
-                        {% endif %}
+                        {% if not analyses %}<div class="form-text text-muted mt-1">No analyses yet — <a href="/analysis/new">run one first</a>.</div>{% endif %}
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Your Question</label>
-                        <textarea name="question" class="form-control bg-dark text-light" rows="3" required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100" id="askBtn">Ask Assistant</button>
                 </form>
             </div>
         </div>
         <div class="card bg-gs-card border-gs">
-            <div class="card-header border-gs">Sample Questions</div>
+            <div class="card-header border-gs"><h5><i class="bi bi-lightbulb me-1"></i>Sample Questions</h5></div>
             <div class="card-body">
-                <ul class="small">
-                    <li>What changes were detected</li>
-                    <li>Why was region 1 flagged</li>
-                    <li>What is the boundary mismatch</li>
-                    <li>What land-use changes were observed</li>
-                    <li>Summarize this analysis</li>
-                    <li>Is this result legally verified</li>
-                </ul>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-gs btn-sm sample-q">What changes were detected?</button>
+                    <button class="btn btn-outline-gs btn-sm sample-q">Why was region 1 flagged?</button>
+                    <button class="btn btn-outline-gs btn-sm sample-q">What is the boundary mismatch?</button>
+                    <button class="btn btn-outline-gs btn-sm sample-q">What land-use changes observed?</button>
+                    <button class="btn btn-outline-gs btn-sm sample-q">Summarize this analysis.</button>
+                    <button class="btn btn-outline-gs btn-sm sample-q">Is this result verified?</button>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="card bg-gs-card border-gs">
-            <div class="card-header border-gs">Assistant Answer</div>
-            <div class="card-body">
-                <div id="answerPanel" class="text-light" style="min-height:200px;">
-                    <p class="text-muted">Select an analysis and ask a question to get started.</p>
+
+    <div class="col-lg-8">
+        <div class="card bg-gs-card border-gs h-100">
+            <div class="card-header border-gs"><h5><i class="bi bi-chat-dots me-1"></i>Assistant Conversation</h5></div>
+            <div class="card-body d-flex flex-column h-100 p-0">
+                <div id="chatWindow" class="chat-window flex-grow-1 p-3">
+                    <div class="bubble bot">Hello! Select an analysis and ask a question to begin.</div>
+                </div>
+                <div class="p-3 border-top border-gs">
+                    <form id="chatForm" class="d-flex gap-2">
+                        <textarea name="question" id="chatInput" class="form-control" rows="1" placeholder="Type your question..."></textarea>
+                        <button type="submit" class="btn btn-gs" id="sendBtn"><i class="bi bi-send-fill"></i></button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <script>
-(function() {
-  const form = document.getElementById('askForm');
-  const btn = document.getElementById('askBtn');
-  const panel = document.getElementById('answerPanel');
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+document.addEventListener('DOMContentLoaded', () => {
+    const chatForm = document.getElementById('chatForm');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatInput = document.getElementById('chatInput');
+    const analysisSelect = document.querySelector('select[name="analysis_id"]');
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const analysisId = form.analysis_id.value;
-    const question = form.question.value;
-
-    if (!analysisId) {
-      panel.innerHTML = '<p class="text-danger">Please select an analysis.</p>';
-      return;
+    function addMessage(text, isUser) {
+        const div = document.createElement('div');
+        div.className = `bubble ${isUser ? 'user' : 'bot'}`;
+        div.textContent = text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return div;
     }
 
-    // Loading state
-    panel.innerHTML = '<div class="text-muted"><i class="bi bi-arrow-repeat spin me-1"></i> Thinking…</div>';
-    btn.disabled = true;
-    btn.textContent = 'Thinking…';
+    // Suggested questions
+    document.querySelectorAll('.sample-q').forEach(btn => {
+        btn.addEventListener('click', () => { chatInput.value = btn.textContent; });
+    });
 
-    try {
-      const res = await fetch('/assistant/ask', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'X-CSRFToken': csrfToken,
-        },
-        body: new URLSearchParams({ analysis_id: analysisId, question: question })
-      });
-      const data = await res.json();
+    // Handle URL parameters: auto-select analysis and/or pre-fill question
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlAnalysisId = urlParams.get('analysis');
+    const urlQuestion = urlParams.get('question');
 
-      if (!res.ok) {
-        panel.innerHTML = `<p class="text-danger">Error: ${data.answer || 'Request failed'}</p>`;
-        return;
-      }
-
-      // Safe rendering: use textContent to prevent HTML injection
-      const p = document.createElement('p');
-      p.textContent = data.answer;
-      panel.innerHTML = '';
-      panel.appendChild(p);
-    } catch (err) {
-      panel.innerHTML = `<p class="text-danger">Error: ${err.message || 'Unknown error'}</p>`;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Ask Assistant';
+    if (urlAnalysisId) {
+        analysisSelect.value = urlAnalysisId;
     }
-  });
-})();
+
+    if (urlQuestion) {
+        chatInput.value = urlQuestion;
+        // If analysis is also in URL, trigger the form submission
+        if (urlAnalysisId) {
+            // Small delay to let the select update
+            setTimeout(() => {
+                chatForm.dispatchEvent(new Event('submit'));
+            }, 100);
+        }
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const analysisId = analysisSelect.value;
+        const question = chatInput.value.trim();
+
+        if (!analysisId) {
+            GeoSage.toast("Please select an analysis first.", "danger");
+            return;
+        }
+
+        addMessage(question, true);
+        chatInput.value = '';
+
+        const sendBtn = document.getElementById('sendBtn');
+        const loading = addMessage('…', false);
+        if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        }
+        try {
+            const res = await GeoSage.api('/assistant/ask', {
+                method: 'POST',
+                body: new URLSearchParams({ analysis_id: analysisId, question: question })
+            });
+            loading.remove();
+            addMessage(res.answer || 'No answer was produced.', false);
+        } catch (err) {
+            loading.remove();
+            addMessage("Sorry - the assistant could not answer that. Please try again.", false);
+        } finally {
+            if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="bi bi-send-fill"></i>';
+            }
+        }
+    });
+});
 </script>
 {% endblock %}

@@ -7,17 +7,20 @@
         <div class="card bg-gs-card border-gs mb-4">
             <div class="card-header border-gs">Boundary Records</div>
             <div class="card-body">
-                <ul class="list-group list-group-flush bg-dark">
+                <ul class="list-group list-group-flush">
                     {% for r in records %}
-                    <li class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" style="border-color: var(--border);">
                         <div>
-                            <strong>{{ r.label or r.boundary_file }}</strong> <span class="badge bg-secondary">{{ r.source }}</span>
+                            <strong>{% if r.label %}{{ r.label }}{% elif r.boundary_file %}{{ r.boundary_file.split('/')[-1] }}{% else %}Record #{{ r.id }}{% endif %}</strong>
+                            <span class="badge-{{ 'verified' if r.source == 'upload' else 'pending' if r.source == 'manual' else 'neutral' }}">{{ {'upload': 'Uploaded', 'manual': 'Drawn', 'detected': 'Detected'}.get(r.source, r.source) }}</span>
                         </div>
                         <form action="{{ url_for('boundaries.delete_record', record_id=r.id) }}" method="POST" class="d-inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            <button type="submit" class="btn btn-sm btn-outline-gs" style="border-color: var(--red); color: var(--red);"><i class="bi bi-trash"></i> Delete</button>
                         </form>
                     </li>
+                    {% else %}
+                    <li class="list-group-item small text-muted mb-0" style="border-color: var(--border);">No boundary records for this parcel yet.</li>
                     {% endfor %}
                 </ul>
             </div>
@@ -27,12 +30,14 @@
             <div class="card-body">
                 <form action="{{ url_for('boundaries.detect', parcel_id=parcel.id) }}" method="POST">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <select name="image_id" class="form-select mb-3 bg-dark text-light">
+                    <select name="image_id" class="form-select mb-3">
+                        <option value="">Select an image...</option>
                         {% for img in images %}
                         <option value="{{ img.id }}">Image #{{ img.id }} ({{ img.image_type }})</option>
                         {% endfor %}
                     </select>
-                    <button type="submit" class="btn btn-warning w-100">Detect Candidate Boundaries</button>
+                    <button type="submit" class="btn btn-cyan w-100"><i class="bi bi-crosshair me-1"></i>Detect Candidate Boundaries</button>
+                    {% if not images %}<div class="form-text text-muted">Upload images first (parcel page) to run detection.</div>{% endif %}
                 </form>
             </div>
         </div>
@@ -45,28 +50,30 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label class="form-label">Recorded Boundary</label>
-                        <select name="recorded_id" class="form-select bg-dark text-light">
+                        <select name="recorded_id" class="form-select">
+                            <option value="">Select recorded boundary...</option>
                             {% for r in records %}
-                            <option value="{{ r.id }}">{{ r.label }}</option>
+                            <option value="{{ r.id }}">{% if r.label %}{{ r.label }}{% else %}Record #{{ r.id }}{% endif %}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Candidate Polygon</label>
-                        <select name="candidate_id" class="form-select bg-dark text-light">
+                        <select name="candidate_id" class="form-select">
+                            <option value="">Select candidate polygon...</option>
                             {% for r in records %}
-                            <option value="{{ r.id }}">{{ r.label }}</option>
+                            <option value="{{ r.id }}">{% if r.label %}{{ r.label }}{% else %}Record #{{ r.id }}{% endif %}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Compare Polygons</button>
+                    <button type="submit" class="btn btn-gs w-100"><i class="bi bi-arrows-repeat me-1"></i>Compare Polygons</button>
+                    {% if comparison %}
+                    <hr style="border-color: var(--border);">
+                    <h5 class="text-gs">Comparison Results</h5>
+                    <p>IoU: <strong>{{ '%.3f'|format(comparison.iou) if comparison.iou is not none else '—' }}</strong></p>
+                    <p>Screening Priority: <span class="badge-{{ comparison.priority if comparison.priority in ('low','medium','high') else 'neutral' }}">{{ comparison.priority }}</span></p>
+                    {% endif %}
                 </form>
-                {% if comparison %}
-                <hr class="border-secondary">
-                <h5>Comparison Results</h5>
-                <p>IoU: <strong>{{ comparison.iou }}</strong></p>
-                <p>Screening Priority: <span class="badge bg-danger">{{ comparison.priority }}</span></p>
-                {% endif %}
             </div>
         </div>
     </div>

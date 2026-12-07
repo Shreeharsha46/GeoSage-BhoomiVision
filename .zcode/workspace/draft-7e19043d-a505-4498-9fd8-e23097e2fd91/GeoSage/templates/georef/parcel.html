@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Georeference Image #{{ image.id }}{% endblock %}
+{% block page_title %}Georeference Image · {{ parcel.parcel_name }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+<style>
+  .georef-canvas-wrap { position: relative; display: inline-block; cursor: crosshair; }
+  .control-point-pin {
+    position: absolute; width: 22px; height: 22px; margin-left: -11px; margin-top: -22px;
+    background: var(--cyan); border: 2px solid white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #000;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4); pointer-events: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card bg-gs-card border-gs mb-4">
+      <div class="card-header border-gs d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-image me-1"></i>1. Click 4 Corners on Photo (TL, TR, BR, BL)</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearPointsBtn">Reset Points</button>
+      </div>
+      <div class="card-body text-center p-2 overflow-auto" style="max-height: 520px; background:#080e1a;">
+        <div class="georef-canvas-wrap" id="imageWrap">
+          <img src="{{ url_for('media.serve_image', image_id=image.id) }}" id="targetImage" class="img-fluid" alt="Target Image" style="display:block; max-width:100%;">
+        </div>
+      </div>
+      <div class="card-footer border-gs small text-muted">
+        Click sequence: <span class="text-cyan fw-bold">1. Top-Left</span> → <span class="text-cyan fw-bold">2. Top-Right</span> → <span class="text-cyan fw-bold">3. Bottom-Right</span> → <span class="text-cyan fw-bold">4. Bottom-Left</span>.
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card bg-gs-card border-gs mb-4">
+      <div class="card-header border-gs">
+        <h5 class="mb-0"><i class="bi bi-map me-1"></i>2. Click Matching Points on Map</h5>
+      </div>
+      <div class="card-body p-2">
+        <div id="georef-map" style="height: 420px; border-radius: 8px;"></div>
+      </div>
+      <div class="card-footer border-gs">
+        <form method="post" id="georefForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="method" value="four_corner">
+          <input type="hidden" name="pixel_corners" id="pixelCornersInput">
+          <input type="hidden" name="geo_corners" id="geoCornersInput">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted" id="statusText">Points placed: <strong class="text-cyan">0 / 4</strong></span>
+            <button type="submit" class="btn btn-gs" id="submitGeorefBtn" disabled><i class="bi bi-check-circle me-1"></i>Compute & Save Georeference</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if georef %}
+    <div class="card bg-gs-card border-gs">
+      <div class="card-header border-gs"><h5 class="mb-0"><i class="bi bi-info-circle me-1"></i>Current Georeference Details</h5></div>
+      <div class="card-body p-3">
+        <table class="table table-sm table-hover mb-0">
+          <tr><td class="text-muted">Method</td><td>{{ georef.method }}</td></tr>
+          <tr><td class="text-muted">Center Location</td><td>{{ '%.5f'|format(georef.center_lat) }}, {{ '%.5f'|format(georef.center_lon) }}</td></tr>
+          <tr><td class="text-muted">Spatial Resolution</td><td>{{ georef.meters_per_pixel ~ ' m/px' if georef.meters_per_pixel is not none else '— (center only)' }}</td></tr>
+          <tr><td class="text-muted">Footprint Area</td><td>{{ '{:,.1f}'.format(georef.footprint_area_m2) ~ ' m²' if georef.footprint_area_m2 is not none else '—' }}</td></tr>
+          <tr><td class="text-muted">Projected UTM Zone</td><td>EPSG:{{ georef.projected_epsg or '—' }}</td></tr>
+          <tr><td class="text-muted">Transform Residual (RMS)</td><td>{{ '%.6f'|format(georef.residual_rms) ~ '°' if georef.residual_rms is not none else '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const img = document.getElementById("targetImage");
+  const wrap = document.getElementById("imageWrap");
+  const mapEl = document.getElementById("georef-map");
+  const statusText = document.getElementById("statusText");
+  const submitBtn = document.getElementById("submitGeorefBtn");
+  const clearBtn = document.getElementById("clearPointsBtn");
+  const pixelInput = document.getElementById("pixelCornersInput");
+  const geoInput = document.getElementById("geoCornersInput");
+
+  let pixelPoints = [];
+  let geoPoints = [];
+  let mapMarkers = [];
+
+  const map = L.map(mapEl).setView([{{ parcel.latitude if parcel.is_georeferenced else 15.3 }}, {{ parcel.longitude if parcel.is_georeferenced else 75.1 }}], 15);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  function updateUI() {
+    statusText.innerHTML = `Points placed: <strong class="text-cyan">${pixelPoints.length} / 4</strong>`;
+    submitBtn.disabled = pixelPoints.length !== 4 || geoPoints.length !== 4;
+    pixelInput.value = JSON.stringify(pixelPoints);
+    geoInput.value = JSON.stringify(geoPoints);
+  }
+
+  // Click on image
+  img.addEventListener("click", (e) => {
+    if (pixelPoints.length >= 4) return;
+    const rect = img.getBoundingClientRect();
+    const scaleX = img.naturalWidth / img.clientWidth;
+    const scaleY = img.naturalHeight / img.clientHeight;
+    const x = Math.round((e.clientX - rect.left) * scaleX);
+    const y = Math.round((e.clientY - rect.top) * scaleY);
+
+    pixelPoints.push([x, y]);
+
+    // Render pin on image
+    const pin = document.createElement("div");
+    pin.className = "control-point-pin";
+    pin.style.left = (e.clientX - rect.left) + "px";
+    pin.style.top = (e.clientY - rect.top) + "px";
+    pin.textContent = pixelPoints.length;
+    wrap.appendChild(pin);
+
+    updateUI();
+  });
+
+  // Click on map
+  map.on("click", (e) => {
+    if (geoPoints.length >= 4) return;
+    const { lng, lat } = e.latlng;
+    geoPoints.push([lng, lat]);
+
+    const marker = L.circleMarker([lat, lng], {
+      radius: 8, color: "#00d1c1", fillColor: "#00d1c1", fillOpacity: 0.8, weight: 2
+    }).addTo(map).bindPopup(`Point ${geoPoints.length}`).openPopup();
+    mapMarkers.push(marker);
+
+    updateUI();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    pixelPoints = [];
+    geoPoints = [];
+    wrap.querySelectorAll(".control-point-pin").forEach(p => p.remove());
+    mapMarkers.forEach(m => m.remove());
+    mapMarkers = [];
+    updateUI();
+  });
+});
+</script>
+{% endblock %}

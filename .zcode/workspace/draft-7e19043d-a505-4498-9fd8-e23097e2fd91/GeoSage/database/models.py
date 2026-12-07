@@ -113,6 +113,62 @@ class LandImage(db.Model):
         return f"<LandImage {self.image_path} ({self.image_type})>"
 
 
+class ImageGeoreference(db.Model):
+    """An affine georeference that ties an uploaded image to WGS84 space.
+
+    Built from control points the analyst places: four pixel corners on the
+    image matched to four real-world lon/lat positions (least-squares affine
+    fit), or a single centre point. Metric scale/area are derived only in a
+    projected UTM CRS - never from raw degrees, and never invented: with
+    fewer than four control points the relevant fields stay None.
+    """
+    __tablename__ = "image_georeferences"
+
+    METHOD_FOUR = "four_corner"
+    METHOD_BOX = "bounding_box"
+    METHOD_CENTER = "center"
+
+    id = db.Column(db.Integer, primary_key=True)
+    image_id = db.Column(
+        db.Integer, db.ForeignKey("land_images.id"), nullable=False, index=True
+    )
+    parcel_id = db.Column(
+        db.Integer, db.ForeignKey("land_parcels.id"), nullable=False, index=True
+    )
+    method = db.Column(db.String(20), nullable=False, default=METHOD_FOUR)
+    # JSON: 4 [x, y] pixel corners (TL, TR, BR, BL order) - [] for center-only
+    pixel_corners = db.Column(db.Text)
+    # JSON: 4 [lon, lat] WGS84 corners matching pixel_corners - [] for center-only
+    geo_corners = db.Column(db.Text)
+    # JSON: {"a".."f"} least-squares affine (pixel -> lon/lat); null if not fit
+    affine = db.Column(db.Text)
+    # Derived, honest values (None when the method cannot produce them)
+    center_lat = db.Column(db.Float)
+    center_lon = db.Column(db.Float)
+    min_lat = db.Column(db.Float)
+    max_lat = db.Column(db.Float)
+    min_lon = db.Column(db.Float)
+    max_lon = db.Column(db.Float)
+    meters_per_pixel = db.Column(db.Float)
+    footprint_area_m2 = db.Column(db.Float)
+    projected_epsg = db.Column(db.Integer)
+    residual_rms = db.Column(db.Float)   # affine fit residual in degrees
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    image = db.relationship("LandImage", foreign_keys=[image_id])
+    parcel = db.relationship(
+        "LandParcel", backref="georeferences", foreign_keys=[parcel_id],
+        lazy=True,
+    )
+
+    @property
+    def has_full_transform(self):
+        return self.affine is not None
+
+    def __repr__(self):
+        return f"<ImageGeoreference #{self.id} {self.method}>"
+
+
 class AnalysisResult(db.Model):
     """One run of the AI image-comparison engine for a parcel."""
     __tablename__ = "analysis_results"

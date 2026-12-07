@@ -3,20 +3,43 @@
 {% block page_title %}Verification Queue{% endblock %}
 {% block content %}
 <div class="card bg-gs-card border-gs">
-    <table class="table table-dark table-hover">
-        <thead><tr><th>Parcel</th><th>Analysis Date</th><th>Status</th><th>Action</th></tr></thead>
+        {% set status = {'pending_verification': 'pending', 'verified_by_reviewer': 'verified', 'rejected_false_detection': 'rejected'} %}
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Parcel</th><th>Analysis</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
             {% for a in queue %}
             <tr>
                 <td>{{ a.analysis.parcel.parcel_name }}</td>
-                <td>{{ a.analysis.analysis_date.strftime('%Y-%m-%d') }}</td>
-                <td>{{ status_labels.get(a.status) }}</td>
+                <td><a href="{{ url_for('analysis.analysis_detail', analysis_id=a.analysis.id) }}" class="small">#{{ a.analysis.id }}</a></td>
+                <td class="small text-muted">{{ a.analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }}</td>
                 <td>
-                    {% if a.can_review %}
-                    <a href="{{ url_for('reviews.index') }}" class="btn btn-sm btn-primary">Review</a>
+                    {% if a.status %}
+                    <span class="badge-{{ status.get(a.status, 'neutral') }}">{{ status.get(a.status, a.status) }}</span>
+                    {% else %}
+                    <span class="badge-neutral">no review yet</span>
                     {% endif %}
                 </td>
+                <td class="text-end">
+                    <a href="{{ url_for('reviews.audit', analysis_id=a.analysis.id) }}" class="btn btn-sm btn-outline-gs"><i class="bi bi-clock-history me-1"></i>Audit</a>
+                </td>
             </tr>
+            {% if a.can_review %}
+            <tr>
+                <td colspan="5">
+                    <form method="post" action="{{ url_for('reviews.record_decision', analysis_id=a.analysis.id) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label class="form-label mb-0 small text-muted me-1">Record decision:</label>
+                        <select class="form-select form-select-sm w-auto" name="status" required>
+                            <option value="verified_by_reviewer">Verified by reviewer</option>
+                            <option value="rejected_false_detection">Rejected as false detection</option>
+                            <option value="pending_verification">Reopen as pending</option>
+                        </select>
+                        <input type="text" class="form-control w-100" style="max-width:320px;" name="comments" placeholder="Optional comment (kept in the audit trail)">
+                        <button type="submit" class="btn btn-gs btn-sm">Record</button>
+                    </form>
+                </td>
+            </tr>
+            {% endif %}
             {% endfor %}
         </tbody>
     </table>

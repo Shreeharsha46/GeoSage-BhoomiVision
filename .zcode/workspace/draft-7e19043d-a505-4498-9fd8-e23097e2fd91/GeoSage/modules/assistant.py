@@ -60,7 +60,7 @@ def answer_question(analysis_record: Dict[str, Any], question: str) -> str:
         return (f"The boundary mismatch has an IoU of {mismatch}; "
                 f"screening priority: {priority}.")
 
-    if "what land-use changes were observed" in lower:
+    if "what land-use changes" in lower or "land use changes" in lower or "landuse changes" in lower:
         landuse = analysis_record.get("landuse", {})
         transitions = landuse.get("transitions")
         if not transitions:

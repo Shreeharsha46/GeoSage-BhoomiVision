@@ -81,10 +81,11 @@ def register_blueprints(app):
     from routes.reviews import reviews_bp
     from routes.reports import reports_bp
     from routes.assistant import assistant_bp
+    from routes.georef import georef_bp
 
     for blueprint in (main_bp, auth_bp, parcels_bp, media_bp, settings_bp,
                       admin_bp, analysis_bp, boundaries_bp, landuse_bp,
-                      history_bp, reviews_bp, reports_bp, assistant_bp):
+                      history_bp, reviews_bp, reports_bp, assistant_bp, georef_bp):
         app.register_blueprint(blueprint)
 
 

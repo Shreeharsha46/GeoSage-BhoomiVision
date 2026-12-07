@@ -44,28 +44,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggle = document.getElementById("themeToggle");
   const themeIcon = themeToggle?.querySelector("i");
   const savedTheme = localStorage.getItem("geosage-theme");
+  // The theme class lives on <html> (matches the pre-paint script in
+  // base.html and the `.theme-light ...` CSS selectors), not on <body>.
+  const rootEl = document.documentElement;
 
   function applyTheme(theme) {
     if (theme === "light") {
-      document.body.classList.add("theme-light");
+      rootEl.classList.add("theme-light");
       themeIcon?.classList.replace("bi-moon-stars", "bi-sun-fill");
     } else {
-      document.body.classList.remove("theme-light");
+      rootEl.classList.remove("theme-light");
       themeIcon?.classList.replace("bi-sun-fill", "bi-moon-stars");
     }
   }
 
   // Apply saved theme or default to dark
-  if (savedTheme) {
-    applyTheme(savedTheme);
-  } else {
-    // Default: dark mode (no class)
-    applyTheme("dark");
-  }
+  applyTheme(savedTheme === "light" ? "light" : "dark");
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      const isLight = document.body.classList.contains("theme-light");
+      const isLight = rootEl.classList.contains("theme-light");
       const next = isLight ? "dark" : "light";
       localStorage.setItem("geosage-theme", next);
       applyTheme(next);

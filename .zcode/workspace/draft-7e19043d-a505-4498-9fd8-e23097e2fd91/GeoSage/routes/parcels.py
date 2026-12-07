@@ -202,6 +202,9 @@ def serve_boundary(boundary_id):
         abort(404)
     if record.parcel.user_id != current_user.id and current_user.role != "admin":
         abort(403)
+    if not record.boundary_file:
+        abort(404, description="This boundary record has no stored file "
+                                "(it was drawn in the UI or detected from an image).")
     return _send_project_file(record.boundary_file, current_app.config["BOUNDARY_FOLDER"])
 
 

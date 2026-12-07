@@ -43,6 +43,8 @@ MIGRATIONS = [
      "ALTER TABLE boundary_records ADD COLUMN label VARCHAR(120)"),
     ("boundary_records", "comparison_json",
      "ALTER TABLE boundary_records ADD COLUMN comparison_json TEXT"),
+    ("image_georeferences", "id",
+     "CREATE TABLE IF NOT EXISTS image_georeferences (id INTEGER PRIMARY KEY AUTOINCREMENT, image_id INTEGER NOT NULL, parcel_id INTEGER NOT NULL, method VARCHAR(20) NOT NULL DEFAULT 'four_corner', pixel_corners TEXT, geo_corners TEXT, affine TEXT, center_lat FLOAT, center_lon FLOAT, min_lat FLOAT, max_lat FLOAT, min_lon FLOAT, max_lon FLOAT, meters_per_pixel FLOAT, footprint_area_m2 FLOAT, projected_epsg INTEGER, residual_rms FLOAT, created_at DATETIME NOT NULL)"),
 ]
 
 

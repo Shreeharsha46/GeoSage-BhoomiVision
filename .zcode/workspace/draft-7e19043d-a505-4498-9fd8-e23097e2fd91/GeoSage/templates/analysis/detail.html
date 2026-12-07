@@ -1,204 +1,410 @@
 {% extends "base.html" %}
-{% block title %}Analysis #{{ analysis.id }}{% endblock %}
-{% block page_title %}Analysis Result #{{ analysis.id }}{% endblock %}
+{% block title %}Analysis #{{ analysis.id }} · GeoSage{% endblock %}
+{% block page_title %}Analysis Report #{{ analysis.id }}{% endblock %}
 {% block content %}
 <div class="row g-4">
 
-  {/* ================= Analysis Overview ================= */}
+  {# ================= SECTION A: Analysis Overview ================= #}
   <div class="col-12">
-    <div class="card bg-gs-card border-gs p-3">
+    <div class="card bg-gs-card border-gs p-4">
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div>
-          <h4 class="mb-1">{{ analysis.parcel.parcel_name }}</h4>
-          <p class="text-muted small mb-2">
-            {{ analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }} |
-            Method: {{ analysis.processing_method or 'ORB registration + difference detection' }}
+          <div class="small text-cyan text-uppercase tracking-wider mb-1">Land Intelligence Screening Report</div>
+          <h3 class="mb-1 text-light">{{ analysis.parcel.parcel_name }} <span class="text-muted fs-6">(#{{ analysis.id }})</span></h3>
+          <p class="text-muted small mb-3">
+            Analyzed on {{ analysis.analysis_date.strftime('%Y-%m-%d %H:%M') }} ·
+            Method: {{ analysis.processing_method or 'ORB registration + difference change detection' }}
           </p>
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
             <span class="badge-{{ analysis.review_priority if analysis.review_priority in ('low','medium','high') else 'neutral' }}">
-              {{ (analysis.review_priority or 'insufficient_data')|replace('_',' ') }}
+              Priority: {{ (analysis.review_priority or 'insufficient_data')|replace('_',' ') }}
             </span>
-            <span class="badge-{{ 'verified' if analysis.change_percentage is none else 'neutral' }}">
-              Change: {{ '%.2f'|format(analysis.change_percentage or 0) }}%
+            <span class="badge-{{ 'verified' if analysis.change_percentage is not none else 'neutral' }}">
+              Visual Change: {{ '%.2f'|format(analysis.change_percentage or 0) }}%
             </span>
             <span class="badge-neutral">
-              Regions: {{ regions|length }}
+              Flagged Regions: {{ regions|length }}
+            </span>
+            <span class="badge-{{ 'verified' if review and review.review_status == 'verified_by_reviewer' else 'pending' }}">
+              Status: {{ review.review_status|replace('_',' ') if review else 'pending verification' }}
             </span>
           </div>
         </div>
-        <div class="text-end">
-          <a href="{{ url_for('reports.download', analysis_id=analysis.id) }}" class="btn btn-outline-gs btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF Report</a>
-          <a href="{{ url_for('analysis.list_analyses') }}" class="btn btn-outline-gs btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Analyses</a>
+        <div class="d-flex gap-2 align-items-center">
+          <a href="{{ url_for('reports.download', analysis_id=analysis.id) }}" class="btn btn-gs btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF Report</a>
+          <a href="{{ url_for('analysis.list_analyses') }}" class="btn btn-outline-gs btn-sm"><i class="bi bi-arrow-left me-1"></i>All Analyses</a>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-3 pt-3 border-top border-secondary">
+        <div class="col-6 col-md-3">
+          <div class="small text-muted">Previous Image Date</div>
+          <div class="fw-semibold">{{ old_image.image_date if old_image and old_image.image_date else 'Not recorded' }}</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="small text-muted">Recent Image Date</div>
+          <div class="fw-semibold">{{ new_image.image_date if new_image and new_image.image_date else 'Not recorded' }}</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="small text-muted">Processing Time</div>
+          <div class="fw-semibold">{{ '%.2f'|format(metadata.get('processing_seconds', 0)) }}s</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="small text-muted">Reviewer</div>
+          <div class="fw-semibold">{{ review.reviewer.name if review and review.reviewer else 'Pending review' }}</div>
         </div>
       </div>
     </div>
   </div>
 
-  {/* ================= Registration Statistics ================= */}
-  {% if metadata.get('registration') or metadata.get('quality') %}
-  <div class="col-lg-4">
+  {# ================= SECTION B: Interactive Image Comparison ================= #}
+  <div class="col-12">
+    <div class="card bg-gs-card border-gs">
+      <div class="card-header border-gs d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi bi-images me-1"></i>Interactive Image Comparison & Visual Artifacts</h5>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="fitImageBtn"><i class="bi bi-arrows-fullscreen"></i> Fit</button>
+          <button class="btn btn-outline-secondary btn-sm" id="zoomInBtn"><i class="bi bi-zoom-in"></i> Zoom+</button>
+          <button class="btn btn-outline-secondary btn-sm" id="zoomOutBtn"><i class="bi bi-zoom-out"></i> Zoom-</button>
+        </div>
+      </div>
+      <div class="card-body p-3">
+        <!-- Artifact Tabs -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="btn btn-cyan btn-sm artifact-tab active" data-tab="before-after">Before / After Slider</button>
+          <button type="button" class="btn btn-outline-gs btn-sm artifact-tab" data-tab="side-by-side">Side-by-Side</button>
+          <button type="button" class="btn btn-outline-gs btn-sm artifact-tab" data-tab="previous">Previous Image</button>
+          <button type="button" class="btn btn-outline-gs btn-sm artifact-tab" data-tab="recent">Recent Image</button>
+          {% for key in artifact_keys %}
+          <button type="button" class="btn btn-outline-gs btn-sm artifact-tab" data-tab="{{ key }}">{{ key|replace('_',' ')|title }}</button>
+          {% endfor %}
+        </div>
+
+        <!-- Panels -->
+        <div class="artifact-container position-relative overflow-hidden text-center" style="min-height:420px; background:#0a1322; border-radius:10px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;">
+          <!-- 1. Before/After Slider Panel -->
+          <div class="artifact-panel active w-100 h-100" id="panel-before-after">
+            {% if old_image and new_image %}
+            <div class="ba-slider position-relative mx-auto" style="max-width:800px; overflow:hidden; user-select:none;">
+              <img src="{{ url_for('media.serve_image', image_id=old_image.id) }}" class="img-fluid d-block mx-img" alt="Previous Image">
+              <div class="ba-overlay">
+                <img src="{{ url_for('media.serve_image', image_id=new_image.id) }}" class="d-block mx-img" alt="Recent Image">
+              </div>
+              <div class="ba-divider"></div>
+              <input type="range" min="0" max="100" value="50" class="form-range position-absolute bottom-0 start-0 w-100 m-0 ba-range" style="z-index:10; cursor:ew-resize;">
+              <div class="position-absolute top-2 start-2 badge bg-dark text-cyan">Recent (Left) / Previous (Right)</div>
+            </div>
+            {% else %}
+            <p class="text-muted">Images unavailable for slider.</p>
+            {% endif %}
+          </div>
+
+          <!-- 2. Side by Side Panel -->
+          <div class="artifact-panel w-100" id="panel-side-by-side">
+            {% if artifacts_json and artifacts_json.get('side_by_side') %}
+            <img src="{{ url_for('media.serve_artifact', analysis_id=analysis.id, key='side_by_side') }}" class="img-fluid img-zoomable rounded" alt="Side by side">
+            {% elif old_image and new_image %}
+            <div class="row g-2">
+              <div class="col-6"><img src="{{ url_for('media.serve_image', image_id=old_image.id) }}" class="img-fluid rounded" alt="Old"></div>
+              <div class="col-6"><img src="{{ url_for('media.serve_image', image_id=new_image.id) }}" class="img-fluid rounded" alt="Recent"></div>
+            </div>
+            {% else %}
+            <p class="text-muted">Side-by-side view unavailable.</p>
+            {% endif %}
+          </div>
+
+          <!-- 3. Previous Image -->
+          <div class="artifact-panel w-100" id="panel-previous">
+            {% if old_image %}
+            <img src="{{ url_for('media.serve_image', image_id=old_image.id) }}" class="img-fluid img-zoomable rounded" alt="Previous Image">
+            {% else %}
+            <p class="text-muted">Previous image not available.</p>
+            {% endif %}
+          </div>
+
+          <!-- 4. Recent Image -->
+          <div class="artifact-panel w-100" id="panel-recent">
+            {% if new_image %}
+            <img src="{{ url_for('media.serve_image', image_id=new_image.id) }}" class="img-fluid img-zoomable rounded" alt="Recent Image">
+            {% else %}
+            <p class="text-muted">Recent image not available.</p>
+            {% endif %}
+          </div>
+
+          <!-- Other Artifact Panels -->
+          {% for key in artifact_keys %}
+          <div class="artifact-panel w-100" id="panel-{{ key }}">
+            {% if artifacts_json and artifacts_json.get(key) %}
+            <div class="position-relative d-inline-block">
+              <img src="{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}" class="img-fluid img-zoomable rounded artifact-img" alt="{{ key }}">
+              {% if key == 'heatmap' %}
+              <div class="mt-3 px-3">
+                <label class="form-label small text-muted">Heatmap Opacity: <span id="opacityVal">85</span>%</label>
+                <input type="range" class="form-range" min="20" max="100" value="85" id="heatmapOpacityRange">
+              </div>
+              {% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted">Artifact '{{ key }}' was not generated for this analysis.</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ================= SECTION C & E: Change Detection Summary & Registration Quality ================= #}
+  <div class="col-lg-6">
     <div class="card bg-gs-card border-gs h-100">
       <div class="card-header border-gs">
-        <h5 class="mb-0"><i class="bi bi-sliders me-1"></i>Registration Statistics</h5>
+        <h5 class="mb-0"><i class="bi bi-cpu me-1"></i>Change Detection Metrics</h5>
       </div>
-      <div class="card-body-gs p-3">
+      <div class="card-body p-3">
+        <table class="table table-sm table-hover mb-0">
+          <tbody>
+            <tr>
+              <td class="text-muted">Visual Change Percentage</td>
+              <td class="fw-bold text-cyan">{{ '%.2f'|format(analysis.change_percentage or 0) }}%</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Changed Pixels</td>
+              <td>{{ '{:,}'.format(change_stats.get('changed_pixels')) if change_stats.get('changed_pixels') is not none else 'Not recorded' }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Valid Comparison Pixels</td>
+              <td>{{ '{:,}'.format(change_stats.get('valid_pixels')) if change_stats.get('valid_pixels') is not none else 'Not recorded' }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Otsu Threshold Used</td>
+              <td>{{ change_stats.get('threshold_used', 'Not recorded') }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Processing Time</td>
+              <td>{{ '%.2f'|format(metadata.get('processing_seconds', 0)) }}s</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Algorithm</td>
+              <td>{{ analysis.processing_method or 'ORB + RANSAC + Otsu' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        {% if change_stats.get('note') %}
+        <div class="alert alert-warning mt-3 mb-0 small">
+          <i class="bi bi-exclamation-triangle me-1"></i> {{ change_stats.get('note') }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card bg-gs-card border-gs h-100">
+      <div class="card-header border-gs">
+        <h5 class="mb-0"><i class="bi bi-bullseye me-1"></i>Registration Quality</h5>
+      </div>
+      <div class="card-body p-3">
         {% set reg = metadata.get('registration', {}) %}
         {% set qual = metadata.get('quality', {}) %}
         <table class="table table-sm table-hover mb-0">
           <tbody>
-            {% if reg.inlier_ratio is not none %}
-            <tr><td class="text-muted">Inlier Ratio</td><td>{{ '%.3f'|format(reg.inlier_ratio) }}</td></tr>
-            {% endif %}
-            {% if reg.median_reprojection_error is not none %}
-            <tr><td class="text-muted">Reprojection Error</td><td>{{ '%.2f'|format(reg.median_reprojection_error) }} px</td></tr>
-            {% endif %}
-            {% if reg.matches is not none %}
-            <tr><td class="text-muted">Feature Matches</td><td>{{ reg.matches }}</td></tr>
-            {% endif %}
-{% if qual.old is not none %}
-<tr><td class="text-muted">Old Image Blur</td><td>{{ qual.old.blur_score }}</td></tr>
-<tr><td class="text-muted">Old Image Brightness</td><td>{{ qual.old.brightness }}</td></tr>
-<tr><td class="text-muted">Old Image Contrast</td><td>{{ qual.old.contrast }}</td></tr>
-{% endif %}
-{% if qual.new is not none %}
-<tr><td class="text-muted">Recent Image Blur</td><td>{{ qual.new.blur_score }}</td></tr>
-<tr><td class="text-muted">Recent Image Brightness</td><td>{{ qual.new.brightness }}</td></tr>
-<tr><td class="text-muted">Recent Image Contrast</td><td>{{ qual.new.contrast }}</td></tr>
-{% endif %}
-            {% if metadata.processing_seconds is not none %}
-            <tr><td class="text-muted">Processing Time</td><td>{{ '%.2f'|format(metadata.processing_seconds) }}s</td></tr>
-            {% endif %}
-            {% if analysis.change_percentage is not none %}
-            <tr><td class="text-muted">Valid Change</td><td>{{ '%.2f'|format(analysis.change_percentage) }}%</td></tr>
-            {% endif %}
+            <tr>
+              <td class="text-muted">Alignment Status</td>
+              <td>
+                {% if reg.get('failure_stage') %}
+                <span class="badge-rejected">Failed — {{ reg.failure_stage|replace('_',' ') }}</span>
+                {% else %}
+                <span class="badge-verified">Success (ORB + RANSAC)</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Feature Matches (Good)</td>
+              <td>{{ reg.get('good_matches', reg.get('matches', 'Not recorded')) }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">RANSAC Inliers</td>
+              <td>{{ reg.get('inliers', 'Not recorded') }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Inlier Ratio</td>
+              <td>{{ '%.3f'|format(reg.inlier_ratio) if reg.get('inlier_ratio') is not none else 'Not recorded' }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Median Reprojection Error</td>
+              <td>{{ '%.2f'|format(reg.median_reprojection_error) if reg.get('median_reprojection_error') is not none else 'Not recorded' }} px</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Old Image Blur / Sharpness</td>
+              <td>{{ qual.old.blur_score if qual.get('old') else 'Not recorded' }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Recent Image Blur / Sharpness</td>
+              <td>{{ qual.new.blur_score if qual.get('new') else 'Not recorded' }}</td>
+            </tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-  {/* ================= Before / After Image Comparison ================= */}
-  <div class="col-lg-8">
-    <div class="card bg-gs-card border-gs h-100">
-      <div class="card-header border-gs">
-        <h5 class="mb-0"><i class="bi bi-images me-1"></i>Before / After Image Comparison</h5>
-      </div>
-      <div class="card-body-gs p-3">
-        <div class="compare-grid responsive">
-          <div class="analysis-image responsive-img">
-            <div class="overlay-tag">Previous</div>
-            {% if old_image %}
-            <img src="{{ url_for('media.serve_image', image_id=old_image.id) }}" class="img-fluid img-frame" alt="Previous image">
-            {% else %}
-            <div class="empty-state" style="height:260px; display:flex; align-items:center; justify-content:center;"><p class="text-muted">No previous image available</p></div>
-            {% endif %}
-            <div class="mt-2"><small class="text-muted">{{ old_image.image_date or 'date unknown' }}</small></div>
-          </div>
-          <div class="analysis-image responsive-img">
-            <div class="overlay-tag">Recent</div>
-            {% if new_image %}
-            <img src="{{ url_for('media.serve_image', image_id=new_image.id) }}" class="img-fluid img-frame" alt="Recent image">
-            {% else %}
-            <div class="empty-state" style="height:260px; display:flex; align-items:center; justify-content:center;"><p class="text-muted">No recent image available</p></div>
-            {% endif %}
-            <div class="mt-2"><small class="text-muted">{{ new_image.image_date or 'date unknown' }}</small></div>
-          </div>
+        <div class="text-muted small mt-3">
+          <em>Note:</em> Inlier ratio measures geometric agreement among matched features across captures. It is an alignment quality metric, not a calibrated AI probability.
         </div>
       </div>
     </div>
   </div>
 
-  {/* ================= Tabbed Artifact Viewer ================= */}
+  {# ================= SECTION D: Detected Regions ================= #}
   <div class="col-12">
-    <div class="card bg-gs-card border-gs h-100">
+    <div class="card bg-gs-card border-gs">
       <div class="card-header border-gs d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-layout-sidebar me-1"></i>Analysis Artifacts</h5>
-        <span class="badge-neutral">{{ artifacts_json|length }} artifact(s) generated</span>
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i>Flagged Regions ({{ regions|length }})</h5>
+        <span class="small text-muted">Showing top regions by pixel area</span>
       </div>
-      <div class="card-body-gs p-3">
-        <div class="row g-2 mb-3">
-          {% for key in artifact_keys %}
-          <button type="button" class="btn btn-outline-gs artifact-tab btn-sm" data-tab="{{ key }}" {% if loop.first %}active{% endif %}>
-            {{ key|replace('_',' ')|title }}
-          </button>
-          {% endfor %}
-        </div>
-        <div class="artifact-panels">
-          {% for key in artifact_keys %}
-          <div class="artifact-panel {% if loop.first %}active{% endif %}" id="panel-{{ key }}">
-            {% if artifacts_json and artifacts_json.get(key) %}
-            <div class="text-center mt-3">
-              <img src="{{ url_for('media.serve_artifact', analysis_id=analysis.id, key=key) }}" class="img-fluid img-frame rounded" alt="{{ key|title }}">
-              <p class="small text-muted mt-2">{{ key|replace('_',' ')|title }} view</p>
-            </div>
-            {% else %}
-            <div class="empty-state mt-4">
-              <i class="bi bi-image" style="font-size:2rem; color:var(--border);"></i>
-              <p class="text-muted mt-2">No {{ key|replace('_',' ')|title }} artifact available.</p>
-            </div>
-            {% endif %}
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {/* ================= Flagged Regions ================= */}
-  <div class="col-12">
-    <div class="card bg-gs-card border-gs h-100">
-      <div class="card-header border-gs d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i>Flagged Regions</h5>
-        <span class="badge-neutral">{{ regions|length }} region(s) detected</span>
-      </div>
-      <div class="card-body-gs p-3">
+      <div class="card-body p-3">
         {% if regions %}
         <div class="table-responsive">
           <table class="table table-hover mb-0 region-table">
             <thead>
               <tr>
-                <th>#</th><th>Area</th><th>Priority</th><th>Explanation</th><th>Details</th>
+                <th>#</th><th>Pixel Area</th><th>Mean Intensity</th><th>Review Priority</th><th>Explanation</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {% for region in regions[:10] %}
-              <tr class="region-row" data-index="{{ loop.index }}">
+              <tr class="region-row" data-index="{{ loop.index }}" data-bbox="{{ region.bbox }}">
                 <td>{{ loop.index }}</td>
-                <td>{{ region.pixel_area or 0 }} px</td>
+                <td>{{ '{:,}'.format(region.pixel_area or 0) }} px</td>
+                <td>{{ region.mean_intensity if region.mean_intensity is not none else '—' }}</td>
                 <td><span class="badge-{{ region.priority if region.priority in ('low','medium','high') else 'neutral' }}">{{ region.priority|replace('_',' ') }}</span></td>
-                <td class="region-explanation">
-                  <span class="region-explanation-short">{{ region.explanation[:120] }}{% if region.explanation|length > 120 %}…{% endif %}</span>
-                  <span class="region-explanation-full" style="display:none;">{{ region.explanation }}</span>
-                  <a href="#" class="region-expand small text-cyan">{{ 'Show more' if region.explanation|length > 120 else '' }}</a>
-                </td>
+                  <td class="region-explanation">
+                    {% set exp = region.explanation or 'No explanation recorded.' %}
+                    <span class="region-explanation-short">{{ exp[:100] }}{% if exp|length > 100 %}…{% endif %}</span>
+                    <span class="region-explanation-full" style="display:none;">{{ exp }}</span>
+                    {% if exp|length > 100 %}
+                    <button type="button" class="region-expand small text-cyan ms-1 btn-link p-0" style="background:none; border:none; cursor:pointer;">Show more</button>
+                    {% endif %}
+                  </td>
                 <td>
                   <button class="btn btn-outline-gs btn-sm region-details-btn" data-index="{{ loop.index }}">Details</button>
                 </td>
               </tr>
               {% endfor %}
-              {% if regions|length > 10 %}
-              <tr>
-                <td colspan="5" class="text-center">
-                  <button class="btn btn-outline-gs btn-sm" id="show-more-regions">Show More ({{ regions|length }} total)</button>
-                </td>
-              </tr>
-              {% endif %}
             </tbody>
           </table>
         </div>
 
+        {% if regions|length > 10 %}
+        <div class="text-center mt-3">
+          <button class="btn btn-outline-gs btn-sm" id="showMoreRegionsBtn">Show All {{ regions|length }} Regions</button>
+        </div>
+        {% endif %}
+
         <div class="region-details-panel mt-3" style="display:none;">
-          <h6 class="text-cyan mb-2">Region Details</h6>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="text-cyan mb-0">Detailed Region Inspection</h6>
+            <button class="btn btn-sm btn-outline-secondary" id="closeRegionDetails">Close</button>
+          </div>
           <div id="region-details-content"></div>
         </div>
 
         {% else %}
-        <div class="empty-state mt-4">
-          <i class="bi bi-check-circle" style="font-size:2.4rem; color:var(--green);"></i>
+        <div class="empty-state py-4">
+          <i class="bi bi-check-circle text-success fs-1"></i>
           <p class="text-muted mt-2">No regions were flagged in this analysis.</p>
         </div>
         {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ================= SECTION F: Land-Use Comparison ================= #}
+  <div class="col-lg-6">
+    <div class="card bg-gs-card border-gs h-100">
+      <div class="card-header border-gs">
+        <h5 class="mb-0"><i class="bi bi-tree me-1"></i>Land-Use Baseline Comparison</h5>
+      </div>
+      <div class="card-body p-3">
+        {% if landuse %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead>
+              <tr><th>Category</th><th>Previous</th><th>Recent</th><th>Delta (pp)</th></tr>
+            </thead>
+            <tbody>
+              {% for obs in landuse %}
+              <tr>
+                <td class="text-capitalize">{{ obs.category|replace('_',' ') }}</td>
+                <td>{{ '%.1f'|format((obs.old_proportion or 0)*100) }}%</td>
+                <td>{{ '%.1f'|format((obs.new_proportion or 0)*100) }}%</td>
+                <td class="fw-semibold {% if (obs.delta_proportion or 0) > 0 %}text-success{% elif (obs.delta_proportion or 0) < 0 %}text-danger{% endif %}">
+                  {{ '%+.1f'|format((obs.delta_proportion or 0)*100) }} pp
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-muted small mt-3">
+          <em>Disclaimer:</em> Proportions are heuristic image-colour observations computed via HSV thresholds, not trained deep-learning classifier predictions.
+        </div>
+        {% else %}
+        <p class="text-muted">No land-use baseline observations stored for this analysis.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ================= SECTION G: Boundary and Verification ================= #}
+  <div class="col-lg-6">
+    <div class="card bg-gs-card border-gs h-100">
+      <div class="card-header border-gs">
+        <h5 class="mb-0"><i class="bi bi-shield-check me-1"></i>Boundary Screening & Verification</h5>
+      </div>
+      <div class="card-body p-3">
+        <table class="table table-sm table-hover mb-0">
+          <tbody>
+            <tr>
+              <td class="text-muted">Boundary Comparison</td>
+              <td>
+                {% if boundary_summary and boundary_summary.get('iou') is not none %}
+                <span class="badge-verified">Performed (IoU: {{ '%.3f'|format(boundary_summary.get('iou')) }})</span>
+                {% else %}
+                <span class="badge-neutral">Not performed</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Screening Priority</td>
+              <td>
+                {% if boundary_summary and boundary_summary.get('priority') %}
+                <span class="badge-{{ boundary_summary.get('priority') }}">{{ boundary_summary.get('priority') }}</span>
+                {% else %}
+                —
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Human Verification</td>
+              <td>
+                {% if review %}
+                <span class="badge-{{ 'verified' if review.review_status == 'verified_by_reviewer' else 'pending' }}">
+                  {{ review.review_status|replace('_',' ') }}
+                </span>
+                {% else %}
+                <span class="badge-pending">Pending review</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Reviewer Comments</td>
+              <td>{{ review.comments if review else 'No comments recorded.' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="d-flex gap-2 mt-4">
+          <a href="{{ url_for('boundaries.parcel_view', parcel_id=analysis.parcel_id) }}" class="btn btn-outline-gs btn-sm flex-fill">Boundary Verification →</a>
+          <a href="{{ url_for('reports.index') }}" class="btn btn-outline-gs btn-sm flex-fill">AI Reports Hub →</a>
+        </div>
       </div>
     </div>
   </div>
@@ -209,6 +415,8 @@
 {% block scripts %}
 <script>
 const ANALYSIS_ID = {{ analysis.id }};
+const ALL_REGIONS = {{ regions_serializable | tojson }};
+
 document.addEventListener('DOMContentLoaded', () => {
   /* ---- Tabbed artifact viewer ---- */
   const tabBtns = document.querySelectorAll('.artifact-tab');
@@ -216,139 +424,173 @@ document.addEventListener('DOMContentLoaded', () => {
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active', 'btn-cyan'));
-      tabBtns.forEach(b => b.classList.add('btn-outline-gs'));
+      tabBtns.forEach(b => {
+        b.classList.remove('active', 'btn-cyan');
+        b.classList.add('btn-outline-gs');
+      });
       btn.classList.remove('btn-outline-gs');
       btn.classList.add('active', 'btn-cyan');
 
       panels.forEach(p => p.classList.remove('active'));
-      const target = document.getElementById('panel-' + btn.dataset.tab);
+      const targetId = 'panel-' + btn.dataset.tab;
+      const target = document.getElementById(targetId);
       if (target) target.classList.add('active');
     });
   });
 
-  /* ---- Expandable region explanations ---- */
-  document.querySelectorAll('.region-expand').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const row = link.closest('tr');
-      const full = row.querySelector('.region-explanation-full');
-      const short = row.querySelector('.region-explanation-short');
-      if (!full) return;
-      if (full.style.display === 'none') {
-        full.style.display = 'inline';
-        short.style.display = 'none';
-        link.textContent = 'Show less';
-      } else {
-        full.style.display = 'none';
-        short.style.display = 'inline';
-        link.textContent = 'Show more';
-      }
+  /* ---- Before / After Slider ---- */
+  const baSlider = document.querySelector('.ba-range');
+  const baOverlayImg = document.querySelector('.ba-overlay img');
+  const baDivider = document.querySelector('.ba-divider');
+  if (baSlider && baOverlayImg) {
+    const setBa = (pct) => {
+      baOverlayImg.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      if (baDivider) baDivider.style.left = pct + '%';
+    };
+    setBa(50); // initial
+    baSlider.addEventListener('input', (e) => setBa(parseInt(e.target.value, 10)));
+  }
+
+  /* ---- Heatmap Opacity Slider ---- */
+  const opacityRange = document.getElementById('heatmapOpacityRange');
+  const opacityVal = document.getElementById('opacityVal');
+  const heatmapImg = document.querySelector('#panel-heatmap img');
+  if (opacityRange && heatmapImg) {
+    opacityRange.addEventListener('input', (e) => {
+      const val = e.target.value;
+      opacityVal.textContent = val;
+      heatmapImg.style.opacity = val / 100;
     });
-  });
+  }
+
+  /* ---- Image Zoom & Fit controls ---- */
+  let currentZoom = 1;
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const fitImageBtn = document.getElementById('fitImageBtn');
+
+  function updateZoom() {
+    document.querySelectorAll('.img-zoomable, .mx-img').forEach(img => {
+      img.style.transform = `scale(${currentZoom})`;
+      img.style.transformOrigin = 'center center';
+      img.style.transition = 'transform 0.2s ease';
+    });
+  }
+
+  zoomInBtn?.addEventListener('click', () => { currentZoom = Math.min(currentZoom + 0.25, 3); updateZoom(); });
+  zoomOutBtn?.addEventListener('click', () => { currentZoom = Math.max(currentZoom - 0.25, 0.75); updateZoom(); });
+  fitImageBtn?.addEventListener('click', () => { currentZoom = 1; updateZoom(); });
+
+  /* ---- Expandable region explanations ---- */
+  function attachExpandListeners() {
+    document.querySelectorAll('.region-expand').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const row = link.closest('tr');
+        const full = row.querySelector('.region-explanation-full');
+        const short = row.querySelector('.region-explanation-short');
+        if (!full) return;
+        if (full.style.display === 'none') {
+          full.style.display = 'inline';
+          short.style.display = 'none';
+          link.textContent = 'Show less';
+        } else {
+          full.style.display = 'none';
+          short.style.display = 'inline';
+          link.textContent = 'Show more';
+        }
+      });
+    });
+  }
+  attachExpandListeners();
 
   /* ---- Region details (accordion) ---- */
+  const detailsPanel = document.querySelector('.region-details-panel');
+  const detailsContent = document.getElementById('region-details-content');
+  const closeDetails = document.getElementById('closeRegionDetails');
+
+  // Safety: region data comes from the DB (JSON strings for bbox/centroid
+  // and free-text explanations) - escape before injecting into the DOM.
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtCoord = (v) => {
+    if (v == null || v === '') return '—';
+    try { const p = JSON.parse(v); return Array.isArray(p) ? p.join(', ') : String(p); }
+    catch (e) { return String(v); }
+  };
+  function regionDetailsHTML(region, number) {
+    const bbox = fmtCoord(region.bbox);
+    const centroid = fmtCoord(region.centroid);
+    const prio = region.priority || 'unclassified';
+    const prioCls = ['low', 'medium', 'high'].indexOf(prio) !== -1 ? prio : 'neutral';
+    return `
+      <table class="table table-sm table-hover mb-0">
+        <tr><td class="text-muted" style="width:30%;">Region Index</td><td>#${esc(number)}</td></tr>
+        <tr><td class="text-muted">Pixel Area</td><td>${region.pixel_area != null ? Number(region.pixel_area).toLocaleString() : '—'} px</td></tr>
+        <tr><td class="text-muted">Review Priority</td><td><span class="badge-${prioCls}">${esc(prio)}</span></td></tr>
+        <tr><td class="text-muted">Mean Intensity</td><td>${region.mean_intensity != null ? region.mean_intensity : '—'}</td></tr>
+        <tr><td class="text-muted">Detection Method</td><td>${esc(region.detection_method) || 'Difference thresholding'}</td></tr>
+        <tr><td class="text-muted">Bounding Box (x1, y1, x2, y2)</td><td>${esc(bbox)}</td></tr>
+        <tr><td class="text-muted">Centroid (x, y)</td><td>${esc(centroid)}</td></tr>
+        <tr><td class="text-muted">Explanation</td><td>${esc(region.explanation || 'No explanation recorded.')}</td></tr>
+      </table>
+    `;
+  }
+
   document.querySelectorAll('.region-details-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const index = btn.dataset.index;
-      const content = document.getElementById('region-details-content');
-      const panel = document.querySelector('.region-details-panel');
-      // Re-fetch region data from the JSON API
-      fetch(`/api/analysis/${ANALYSIS_ID}/regions`)
-        .then(r => r.json())
-        .then(data => {
-          const region = data.regions.find(r => r.index == index);
-          if (!region) return;
-          content.innerHTML = `
-            <table class="table table-sm table-hover">
-              <tr><td class="text-muted">Pixel Area</td><td>${region.pixel_area} px</td></tr>
-              <tr><td class="text-muted">Priority</td><td>${region.priority}</td></tr>
-              <tr><td class="text-muted">Mean Intensity</td><td>${region.mean_intensity !== null ? region.mean_intensity.toFixed(2) : '—'}</td></tr>
-              <tr><td class="text-muted">Detection Method</td><td>${region.detection_method}</td></tr>
-              <tr><td class="text-muted">Bbox</td><td>${region.bbox ? JSON.stringify(region.bbox) : '—'}</td></tr>
-              <tr><td class="text-muted">Centroid</td><td>${region.centroid ? JSON.stringify(region.centroid) : '—'}</td></tr>
-              <tr><td class="text-muted">Explanation</td><td>${region.explanation}</td></tr>
-            </table>
-          `;
-          panel.style.display = 'block';
-        })
-        .catch(() => {});
+      const index = parseInt(btn.dataset.index) - 1;
+      const region = ALL_REGIONS[index];
+      if (!region) return;
+      detailsContent.innerHTML = regionDetailsHTML(region, index + 1);
+      detailsPanel.style.display = 'block';
+      detailsPanel.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
-  /* ---- Show More regions ---- */
-  const showMore = document.getElementById('show-more-regions');
-  if (showMore) {
-    showMore.addEventListener('click', () => {
-      showMore.textContent = 'Loading…';
-      fetch(`/api/analysis/${ANALYSIS_ID}/regions`)
-        .then(r => r.json())
-        .then(data => {
-          const tbody = document.querySelector('.region-table tbody');
-          const existing = tbody.querySelectorAll('tr.region-row').length;
-          data.regions.slice(existing).forEach((r, i) => {
-            const row = document.createElement('tr');
-            row.className = 'region-row';
-            row.innerHTML = `
-              <td>${existing + i + 1}</td>
-              <td>${r.pixel_area} px</td>
-              <td><span class="badge-${r.priority}">${r.priority.replace('_',' ')}</span></td>
-              <td class="region-explanation">
-                <span class="region-explanation-short">${r.explanation.substring(0, 120)}${r.explanation.length > 120 ? '…' : ''}</span>
-                <span class="region-explanation-full" style="display:none;">${r.explanation}</span>
-                <a href="#" class="region-expand small text-cyan">${r.explanation.length > 120 ? 'Show more' : ''}</a>
-              </td>
-              <td><button class="btn btn-outline-gs btn-sm region-details-btn" data-index="${r.index}">Details</button></td>
-            `;
-            tbody.appendChild(row);
-          });
-          showMore.remove();
-          // Re-wire expand links on new rows
-          document.querySelectorAll('.region-expand').forEach(link => {
-            link.addEventListener('click', (e) => {
-              e.preventDefault();
-              const row = link.closest('tr');
-              const full = row.querySelector('.region-explanation-full');
-              const short = row.querySelector('.region-explanation-short');
-              if (!full) return;
-              if (full.style.display === 'none') {
-                full.style.display = 'inline';
-                short.style.display = 'none';
-                link.textContent = 'Show less';
-              } else {
-                full.style.display = 'none';
-                short.style.display = 'inline';
-                link.textContent = 'Show more';
-              }
-            });
-          });
-          document.querySelectorAll('.region-details-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const index = btn.dataset.index;
-              const content = document.getElementById('region-details-content');
-              const panel = document.querySelector('.region-details-panel');
-              fetch(`/api/analysis/${ANALYSIS_ID}/regions`)
-                .then(r => r.json())
-                .then(data => {
-                  const region = data.regions.find(r => r.index == index);
-                  if (!region) return;
-                  content.innerHTML = `
-                    <table class="table table-sm table-hover">
-                      <tr><td class="text-muted">Pixel Area</td><td>${region.pixel_area} px</td></tr>
-                      <tr><td class="text-muted">Priority</td><td>${region.priority}</td></tr>
-                      <tr><td class="text-muted">Mean Intensity</td><td>${region.mean_intensity !== null ? region.mean_intensity.toFixed(2) : '—'}</td></tr>
-                      <tr><td class="text-muted">Detection Method</td><td>${region.detection_method}</td></tr>
-                      <tr><td class="text-muted">Bbox</td><td>${region.bbox ? JSON.stringify(region.bbox) : '—'}</td></tr>
-                      <tr><td class="text-muted">Centroid</td><td>${region.centroid ? JSON.stringify(region.centroid) : '—'}</td></tr>
-                      <tr><td class="text-muted">Explanation</td><td>${region.explanation}</td></tr>
-                    </table>
-                  `;
-                  panel.style.display = 'block';
-                })
-                .catch(() => {});
-            });
-          });
+  closeDetails?.addEventListener('click', () => {
+    detailsPanel.style.display = 'none';
+  });
+
+  /* ---- Show More Regions ---- */
+  const showMoreBtn = document.getElementById('showMoreRegionsBtn');
+  if (showMoreBtn) {
+    showMoreBtn.addEventListener('click', () => {
+      const tbody = document.querySelector('.region-table tbody');
+      tbody.innerHTML = '';
+      ALL_REGIONS.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'region-row';
+        const exp = r.explanation || '';
+        const prio = r.priority || 'unclassified';
+        const prioCls = ['low', 'medium', 'high'].indexOf(prio) !== -1 ? prio : 'neutral';
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${r.pixel_area != null ? Number(r.pixel_area).toLocaleString() : '—'} px</td>
+          <td>${r.mean_intensity != null ? r.mean_intensity : '—'}</td>
+          <td><span class="badge-${prioCls}">${esc(prio.replace('_', ' '))}</span></td>
+          <td class="region-explanation">
+            <span class="region-explanation-short">${esc(exp.substring(0, 100))}${exp.length > 100 ? '…' : ''}</span>
+            <span class="region-explanation-full" style="display:none;">${esc(exp)}</span>
+            ${exp.length > 100 ? '<a href="#" class="region-expand small text-cyan ms-1">Show more</a>' : ''}
+          </td>
+          <td><button class="btn btn-outline-gs btn-sm region-details-btn" data-index="${i + 1}">Details</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      showMoreBtn.remove();
+      // re-attach listeners for rebuilt rows
+      attachExpandListeners();
+      document.querySelectorAll('.region-details-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index) - 1;
+          const region = ALL_REGIONS[index];
+          if (!region) return;
+          detailsContent.innerHTML = regionDetailsHTML(region, index + 1);
+          detailsPanel.style.display = 'block';
+          detailsPanel.scrollIntoView({ behavior: 'smooth' });
         });
+      });
     });
   }
 });

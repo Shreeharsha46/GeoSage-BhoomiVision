@@ -110,13 +110,23 @@
         {% if parcel.boundaries %}
           <ul class="list-unstyled mb-0">
             {% for b in parcel.boundaries %}
-            <li class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--border);">
+            {% set b_label = b.label or ((b.boundary_file.split('/')[-1]) if b.boundary_file else None) %}
+            <li class="d-flex justify-content-between align-items-center py-2" style="border-bottom:1px dashed var(--border);">
               <div>
-                <span class="badge-neutral">{{ b.geometry_type or 'geometry' }}</span>
-                <span class="small ms-1">{{ b.boundary_file.split('/')[-1] }}</span>
-                <span class="small text-muted d-block">{{ b.coordinate_reference_system or 'CRS not stated' }}</span>
+                <span class="badge-{{ 'verified' if b.source == 'upload' else 'pending' if b.source == 'manual' else 'neutral' }}">
+                  {{ {'upload': 'Uploaded file', 'manual': 'Drawn in UI', 'detected': 'Detected (image)'}.get(b.source, b.source or 'record') }}
+                </span>
+                {% if b_label %}
+                <span class="small ms-1 text-muted text-truncate d-inline-block" style="max-width:220px;" title="{{ b_label }}">{{ b_label }}</span>
+                {% endif %}
+                <span class="small text-muted d-block">
+                  {% if b.source == 'upload' %}{{ b.coordinate_reference_system or 'CRS not stated' }}
+                  {% else %}{{ 'Geographic space' if b.space == 'geographic' else 'Image space' }} — candidate, not a legal boundary{% endif %}
+                </span>
               </div>
-              <a href="/media/boundary/{{ b.id }}" class="small">View</a>
+              {% if b.boundary_file %}
+              <a href="/media/boundary/{{ b.id }}" target="_blank" class="small">View file</a>
+              {% endif %}
             </li>
             {% endfor %}
           </ul>
